@@ -103,7 +103,9 @@ function progression(modules, etat) {
   const kc = (m, i) => `${m.id}-c${i}`, kq = (m, i) => `${m.id}-q${i}`, kv = (m, i) => `${m.id}-v${i}`;
   return {
     maj: e.majServeur || e.maj || null,
-    preparation: Object.values(e.prep).filter(Boolean).length,
+    notif: e.notif || null,
+    preparation: Object.entries(e.prep).filter(([k, v]) => v && !k.startsWith('r')).length,
+    poste: Object.entries(e.prep).filter(([k, v]) => v && k.startsWith('r')).length,
     modules: modules.map((m) => ({
       id: m.id, nom: m.nom,
       lecons: { total: m.chapitres.length, faites: m.chapitres.map((c, i) => e.chap[kc(m, i)] ? c.t : null).filter(Boolean) },
