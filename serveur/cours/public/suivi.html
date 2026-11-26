@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Suivi du cours</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<style>
+:root{
+  --bg:#f6f5f1; --surface:#fff; --soft:#efede7; --line:#e3e0d8;
+  --text:#1c1c1e; --muted:#6c6a66; --ok:#2f8f6b; --ko:#c2453a; --acc:#a37b22;
+  --c-claude:#c4643f; --c-salesforce:#1172cc; --c-jira:#5747d1; --c-omnia:#a37b22;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#141416; --surface:#1d1d20; --soft:#26262a; --line:#323237;
+  --text:#f2f1ee; --muted:#a3a19c; --ok:#4fbf92; --ko:#ef7468; --acc:#d4ad55;
+  --c-claude:#e08a64; --c-salesforce:#4ea2ef; --c-jira:#8f84f0; --c-omnia:#d4ad55; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#141416; --surface:#1d1d20; --soft:#26262a; --line:#323237;
+  --text:#f2f1ee; --muted:#a3a19c; --ok:#4fbf92; --ko:#ef7468; --acc:#d4ad55;
+  --c-claude:#e08a64; --c-salesforce:#4ea2ef; --c-jira:#8f84f0; --c-omnia:#d4ad55; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:860px;margin:0 auto;padding:28px 16px 64px}
+h1{font-size:26px;margin:0 0 4px;letter-spacing:-.01em}
+h2{font-size:18px;margin:32px 0 12px}
+.sous{color:var(--muted);margin:0 0 20px;font-size:14px}
+.carte{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:12px}
+.chiffres{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.chiffre{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.chiffre b{display:block;font-size:24px}
+.chiffre span{color:var(--muted);font-size:13px}
+.module{display:grid;grid-template-columns:110px 1fr;gap:8px 14px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.module:first-of-type{border-top:0}
+.nom{font-weight:600}
+.barres{display:grid;gap:6px}
+.barre{display:grid;grid-template-columns:62px 1fr 64px;gap:8px;align-items:center;font-size:13px;color:var(--muted)}
+.piste{height:8px;border-radius:8px;background:var(--soft);overflow:hidden}
+.piste i{display:block;height:100%;border-radius:8px}
+.lecture .tete{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.lecture .tete b{font-size:16px}
+.muted{color:var(--muted);font-size:14px}
+.pastille{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--soft);margin:4px 4px 0 0}
+details summary{cursor:pointer;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+td,th{text-align:left;padding:6px 4px;border-top:1px solid var(--line)}
+.danger{border-color:color-mix(in srgb,var(--ko) 40%,var(--line))}
+.danger h2{margin-top:0;color:var(--ko)}
+input{font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);width:100%;max-width:260px}
+button{font:inherit;padding:10px 16px;border-radius:10px;border:0;background:var(--ko);color:#fff;font-weight:600;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+.ligne{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.vide{color:var(--muted);font-style:italic}
+a{color:var(--acc)}
+@media (max-width:520px){.module{grid-template-columns:1fr}.barre{grid-template-columns:54px 1fr 56px}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Suivi du cours</h1>
+  <p class="sous" id="sous">Chargement…</p>
+  <div id="contenu"></div>
+</main>
+<script>
+const cle = decodeURIComponent(location.hash.slice(1));
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const heure = (t) => new Date(t).toLocaleString('fr-FR', { timeZone: 'Europe/Paris', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const hm = (t) => new Date(t).toLocaleTimeString('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' });
+const duree = (ms) => { const m = Math.round(ms / 60e3); return m < 1 ? 'moins d’une minute' : m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0'); };
+const NOMS_CAPTURES = { 'claude-chat': 'Claude — conversation', 'sf-path': 'Salesforce — étapes', 'sf-pipeline': 'Salesforce — pipeline', 'jira-board': 'Jira — tableau', 'jira-issue': 'Jira — ticket' };
+
+function barre(lib, n, total, couleur) {
+  const p = total ? Math.round(100 * n / total) : 0;
+  return `<div class="barre" title="${n} sur ${total}"><span>${lib}</span><span class="piste"><i style="width:${p}%;background:${couleur}"></i></span><span>${n} / ${total}</span></div>`;
+}
+
+function rendu(d) {
+  const P = d.progression, L = d.lectures;
+  const tot = P.modules.reduce((a, m) => ({ l: a.l + m.lecons.faites.length, lt: a.l2 + m.lecons.total, q: a.q + m.quiz.repondus, c: a.c + m.cartes.sues, l2: a.l2 + m.lecons.total }), { l: 0, l2: 0, q: 0, c: 0 });
+  const tempsTotal = L.reduce((a, v) => a + v.duree, 0);
+  $('#sous').textContent = 'Mis à jour ' + heure(d.genere) + ' (heure de Paris). Les visites du propriétaire ne sont pas comptées.';
+  let h = `<div class="chiffres">
+    <div class="chiffre" title="Visites d’un vrai navigateur restées plus d’une minute, ou qui ont ouvert une capture"><b>${L.length}</b><span>Lectures</span></div>
+    <div class="chiffre" title="Somme des durées de lecture"><b>${L.length ? duree(tempsTotal) : '—'}</b><span>Temps lu</span></div>
+    <div class="chiffre" title="Leçons cochées « lue » dans le cours"><b>${tot.l}</b><span>Leçons cochées</span></div>
+    <div class="chiffre" title="Questions de quiz répondues"><b>${tot.q}</b><span>Quiz répondus</span></div>
+  </div>`;
+
+  h += `<h2>Progression</h2><div class="carte">`;
+  if (!P.maj && !tot.l && !tot.q && !tot.c) h += `<p class="vide">Rien n’a encore été coché, répondu ou retourné dans le cours : la progression n’est enregistrée que quand la lectrice coche une leçon, répond à un quiz ou trie une carte.</p>`;
+  for (const m of P.modules) {
+    const c = `var(--c-${m.id})`;
+    h += `<div class="module"><div class="nom" style="color:${c}">${esc(m.nom)}</div><div class="barres">
+      ${barre('Leçons', m.lecons.faites.length, m.lecons.total, c)}
+      ${barre('Quiz', m.quiz.repondus, m.quiz.total, c)}
+      ${barre('Cartes', m.cartes.sues, m.cartes.total, c)}
+    </div></div>`;
+    if (m.quiz.repondus) h += `<p class="muted" style="margin:0 0 6px">${m.quiz.bons} bonne(s) réponse(s) sur ${m.quiz.repondus}${m.cartes.aRevoir ? ' · ' + m.cartes.aRevoir + ' carte(s) à revoir' : ''}</p>`;
+  }
+  if (P.maj) h += `<p class="muted">Dernier enregistrement : ${heure(P.maj)}${P.preparation ? ' · ' + P.preparation + ' point(s) de préparation cochés' : ''}</p>`;
+  h += `</div>`;
+
+  h += `<h2>Lectures</h2>`;
+  if (!L.length) h += `<div class="carte vide">Aucune lecture en dehors du propriétaire : aucune visite d’un vrai navigateur de plus d’une minute dans les journaux du serveur.</div>`;
+  for (const v of L) {
+    const passages = v.passages.map((p) => hm(p.debut) + (p.fin - p.debut > 60e3 ? '–' + hm(p.fin) : '')).join(', ');
+    h += `<div class="carte lecture"><div class="tete"><b>${esc(v.appareil)}</b><span class="muted">${heure(v.debut)}</span></div>
+      <div class="muted">${duree(v.duree)} · ${v.passages.length} passage(s) : ${passages}${v.enregistre ? ' · a enregistré sa progression' : ''}</div>
+      <div>${v.captures.length ? v.captures.map((c) => `<span class="pastille">${esc(NOMS_CAPTURES[c] || c)}</span>`).join('') : '<span class="muted">Aucune capture ouverte</span>'}</div></div>`;
+  }
+
+  const A = d.apercus;
+  h += `<details class="carte"><summary>${A.length} aperçu(s) automatique(s) ou très courts</summary>`;
+  h += A.length ? `<table><tr><th>Quand</th><th>Appareil</th><th>Type</th><th>Requêtes</th></tr>${A.map((a) => `<tr><td>${heure(a.debut)}</td><td>${esc(a.appareil)}</td><td>${a.robot ? 'robot ou aperçu de lien' : 'passage bref'}</td><td>${a.requetes}</td></tr>`).join('')}</table>`
+    : `<p class="vide">Aucun : ni robot ni passage bref dans les journaux.</p>`;
+  h += `</details>`;
+
+  h += `<div class="carte danger" style="margin-top:32px"><h2>Tout supprimer</h2>`;
+  if (d.suppressionLancee) h += `<p>La suppression est lancée : le site va disparaître dans quelques secondes.</p>`;
+  else h += `<p class="muted">Arrête le serveur, retire le site et son certificat, efface la progression et les journaux du cours. Une copie de la progression et des visites est gardée sur le serveur, et le code reste archivé dans <a href="https://github.com/LucasHRCHatReply/cours-entretien-jeanne">le dépôt privé cours-entretien-jeanne</a>. Irréversible pour le site en ligne.</p>
+    <label class="muted" for="conf">Tape SUPPRIMER pour confirmer</label>
+    <div class="ligne"><input id="conf" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="supp" disabled>Tout supprimer</button></div>
+    <p id="msg" class="muted"></p>`;
+  h += `</div>`;
+  $('#contenu').innerHTML = h;
+
+  const conf = $('#conf'), btn = $('#supp');
+  if (conf) {
+    conf.oninput = () => { btn.disabled = conf.value.trim() !== 'SUPPRIMER'; };
+    btn.onclick = async () => {
+      btn.disabled = true; $('#msg').textContent = 'Envoi…';
+      try {
+        const r = await fetch('/api/supprimer', { method: 'POST', headers: { 'X-Cle': cle, 'Content-Type': 'application/json' }, body: JSON.stringify({ confirme: conf.value.trim() }) });
+        const j = await r.json().catch(() => ({}));
+        $('#msg').textContent = r.status === 202 ? (j.essai ? 'Essai : la suppression aurait été lancée (mode essai, rien n’est effacé).' : 'Suppression lancée. Le site s’arrête dans quelques secondes.') : 'Refusé (' + r.status + ') : ' + (j.erreur || 'erreur inconnue');
+      } catch (e) { $('#msg').textContent = 'Le serveur ne répond plus — la suppression est peut-être déjà en cours.'; }
+    };
+  }
+}
+
+async function charger() {
+  if (!cle) { $('#sous').textContent = 'Cette page a besoin de sa clé : ouvre le lien complet, avec la partie après le #.'; return; }
+  try {
+    const r = await fetch('/api/suivi', { headers: { 'X-Cle': cle }, cache: 'no-store' });
+    if (r.status === 403) { $('#sous').textContent = 'Clé refusée : le lien ouvert n’est pas le bon (la partie après le # ne correspond pas).'; return; }
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    rendu(await r.json());
+  } catch (e) { $('#sous').textContent = 'Le serveur du cours ne répond pas (' + e.message + ') : il est peut-être déjà supprimé.'; }
+}
+charger();
+setInterval(() => { if (!document.activeElement || document.activeElement.id !== 'conf') charger(); }, 60e3);
+</script>
+</body>
+</html>

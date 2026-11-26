@@ -4,6 +4,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { cleSuivi, cleValide, etatSuivi, lancerSuppression } from './suivi.mjs';
 
 const ICI = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 8260);
@@ -13,6 +14,8 @@ const COPIES = 40;
 
 fs.mkdirSync(path.join(DONNEES, 'copies'), { recursive: true });
 const FICHIER = path.join(DONNEES, 'etat.json');
+const CLE = cleSuivi(ICI);
+let suppressionLancee = false;
 
 function lireEtat() {
   try { return fs.readFileSync(FICHIER, 'utf8'); } catch { return '{}'; }
@@ -64,6 +67,29 @@ const serveur = http.createServer((req, res) => {
     }
     return repondre(res, 405, '{"erreur":"methode"}');
   }
+  // Suivi : page publique vide, données derrière la clé (en-tête X-Cle, lue dans le # de l'adresse).
+  if (url.pathname === '/api/suivi') {
+    if (!cleValide(req, CLE)) return repondre(res, 403, '{"erreur":"cle"}');
+    if (req.method !== 'GET') return repondre(res, 405, '{"erreur":"methode"}');
+    try { return repondre(res, 200, JSON.stringify({ ...etatSuivi(ICI, lireEtat, DONNEES), suppressionLancee })); }
+    catch (e) { return repondre(res, 500, JSON.stringify({ erreur: String(e.message || e) })); }
+  }
+  if (url.pathname === '/api/supprimer') {
+    if (!cleValide(req, CLE)) return repondre(res, 403, '{"erreur":"cle"}');
+    if (req.method !== 'POST') return repondre(res, 405, '{"erreur":"methode"}');
+    let corps = '';
+    req.on('data', (m) => { corps += m; if (corps.length > 1024) req.destroy(); });
+    req.on('end', () => {
+      let o = {}; try { o = JSON.parse(corps); } catch {}
+      if (o.confirme !== 'SUPPRIMER') return repondre(res, 400, '{"erreur":"confirmation"}');
+      if (process.env.SUPPRESSION_ESSAI === '1') return repondre(res, 202, '{"ok":true,"essai":true}');
+      suppressionLancee = true;
+      repondre(res, 202, '{"ok":true}');
+      setTimeout(() => lancerSuppression(ICI), 300);
+    });
+    return;
+  }
+  if (url.pathname === '/suivi') url.pathname = '/suivi.html';
   if (url.pathname === '/sante') return repondre(res, 200, '{"ok":true}');
   if (req.method !== 'GET' && req.method !== 'HEAD') return repondre(res, 405, '{"erreur":"methode"}');
   const nom = url.pathname === '/' ? 'index.html' : path.basename(url.pathname);

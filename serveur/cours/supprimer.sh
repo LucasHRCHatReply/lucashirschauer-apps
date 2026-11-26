@@ -5,6 +5,10 @@
 set -uo pipefail
 [ "$(id -u)" = 0 ] || { echo "À lancer en root"; exit 1; }
 H=cours.lucashirschauer.fr; F=/etc/nginx/lucashirschauer.d/cours.conf
+# La progression finale et le relevé des visites sont gardés dans /root avant tout effacement.
+A=/root/cours-entretien-archive; mkdir -p "$A"; J=$(date +%Y%m%d-%H%M%S)
+[ -d /var/lib/cours-entretien ] && tar czf "$A/donnees-$J.tgz" -C /var/lib cours-entretien
+zcat -f /var/log/nginx/visites.log* 2>/dev/null | awk -F'\t' -v h="$H" '$2==h' > "$A/visites-$J.tsv"
 pm2 delete cours-entretien 2>/dev/null; pm2 save
 if [ -e "$F" ]; then
   tar czf "/root/nginx.avant-suppression-cours-$(date +%Y%m%d-%H%M%S).tgz" -C /etc nginx
