@@ -1,0 +1,683 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cours entretien Cartier</title>
+<meta name="description" content="Les bases de Claude, Salesforce, Jira et de l'omnicanal (OMNIA) pour préparer un entretien. La progression est gardée.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23a8842c'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11.5' stroke='white' stroke-width='3.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f6f5f1; --surface:#ffffff; --soft:#efede7; --soft2:#e6e3dc; --line:#e3e0d8;
+  --text:#1c1c1e; --muted:#6c6a66; --ok:#2f8f6b; --ko:#c2453a;
+  --c-claude:#c4643f; --c-sf:#1172cc; --c-jira:#5747d1; --c-omnia:#a37b22; --c-prep:#2f8f6b;
+  --acc:#a37b22; --radius:18px; --shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.04);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#141416; --surface:#1d1d20; --soft:#26262a; --soft2:#303035; --line:#323237;
+  --text:#f2f1ee; --muted:#a3a19c; --ok:#4fbf92; --ko:#ef7468;
+  --c-claude:#e08a64; --c-sf:#4ea2ef; --c-jira:#8f84f0; --c-omnia:#d4ad55; --c-prep:#4fbf92;
+  --shadow:none; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#141416; --surface:#1d1d20; --soft:#26262a; --soft2:#303035; --line:#323237;
+  --text:#f2f1ee; --muted:#a3a19c; --ok:#4fbf92; --ko:#ef7468;
+  --c-claude:#e08a64; --c-sf:#4ea2ef; --c-jira:#8f84f0; --c-omnia:#d4ad55; --c-prep:#4fbf92;
+  --shadow:none; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+a{color:var(--acc)}
+.app{min-height:100vh}
+/* barre latérale (ordinateur) */
+.side{display:none}
+@media (min-width:920px){
+  .app{display:grid;grid-template-columns:272px 1fr}
+  .side{display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh;padding:28px 18px;border-right:1px solid var(--line);background:var(--surface)}
+  .tabbar{display:none!important}
+}
+.marque{display:flex;align-items:center;gap:10px;font-weight:650;font-size:15px;padding:0 10px 22px}
+.marque i{width:30px;height:30px;border-radius:9px;background:var(--c-omnia);display:grid;place-items:center}
+.nav{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;text-decoration:none;color:var(--text);font-size:15px}
+.nav:hover{background:var(--soft)}
+.nav.actif{background:var(--soft)}
+.nav .mono{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px;flex:none}
+.nav .lbl{flex:1}
+.nav .pc{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.side .bas{margin-top:auto;font-size:13px;color:var(--muted);padding:10px 12px}
+/* barre d'onglets (téléphone) */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(6,1fr);background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:saturate(1.6) blur(16px);-webkit-backdrop-filter:saturate(1.6) blur(16px);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+.tabbar a{display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;color:var(--muted);font-size:10.5px;padding:4px 0;min-height:48px;justify-content:center}
+.tabbar a.actif{color:var(--text);font-weight:600}
+.tabbar .mono{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:12px;opacity:.55}
+.tabbar a.actif .mono{opacity:1}
+/* contenu */
+main{max-width:860px;margin:0 auto;padding:48px 32px 120px}
+@media (max-width:919px){main{padding:24px 16px calc(110px + env(safe-area-inset-bottom))}}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.12;letter-spacing:-.02em;margin:6px 0 14px}
+h2{font-size:24px;line-height:1.25;letter-spacing:-.01em;margin:0 0 14px}
+h3{font-size:18px;margin:26px 0 8px}
+p{margin:0 0 14px}
+.sur{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);font-weight:650}
+.intro{font-size:19px;color:var(--muted);max-width:640px}
+.carte{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:30px;margin:0 0 22px;box-shadow:var(--shadow)}
+@media (max-width:600px){.carte{padding:22px 18px}}
+.carte ul,.carte ol{padding-left:22px;margin:0 0 14px}
+.carte li{margin:4px 0}
+.note{background:color-mix(in srgb,var(--acc) 10%,transparent);border-radius:14px;padding:14px 16px;margin:14px 0;font-size:15.5px}
+.note b{color:var(--acc)}
+.prudence{background:color-mix(in srgb,var(--ko) 9%,transparent)}
+.prudence b{color:var(--ko)}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0 16px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--muted);font-weight:600}
+.tabwrap{overflow-x:auto}
+code,.code{font:14px/1.5 ui-monospace,"SF Mono",Menlo,monospace;background:var(--soft);border-radius:6px;padding:2px 6px}
+.chap-tete{display:flex;align-items:baseline;gap:12px;margin-bottom:6px}
+.chap-num{font-size:13px;font-weight:700;color:var(--acc);font-variant-numeric:tabular-nums}
+.compris{margin-top:18px;display:inline-flex;align-items:center;gap:10px;border:1.5px solid var(--line);background:transparent;border-radius:999px;padding:10px 18px;cursor:pointer;font-size:15px;font-weight:550}
+.compris .box{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--muted);display:grid;place-items:center}
+.compris.oui{border-color:var(--ok);color:var(--ok);background:color-mix(in srgb,var(--ok) 8%,transparent)}
+.compris.oui .box{background:var(--ok);border-color:var(--ok)}
+.compris.oui .box::after{content:"";width:9px;height:5px;border:2.2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+/* entête de module */
+.mod-tete{margin-bottom:22px}
+.barre{height:8px;border-radius:99px;background:var(--soft2);overflow:hidden}
+.barre i{display:block;height:100%;background:var(--acc);border-radius:99px;transition:width .4s}
+.barre-l{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin:16px 0 6px}
+.seg{position:sticky;top:0;z-index:10;display:flex;gap:4px;background:var(--soft);padding:4px;border-radius:14px;margin:0 0 26px}
+@media (max-width:919px){.seg{top:8px}}
+.seg a{flex:1;text-align:center;padding:9px 8px;border-radius:10px;text-decoration:none;color:var(--muted);font-weight:550;font-size:15px}
+.seg a.actif{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+/* maquettes */
+.mq{margin:18px 0 6px}
+.mq-svg{border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--bg)}
+.mq-svg svg{display:block;width:100%;height:auto}
+.mk{cursor:pointer}
+.mk circle{fill:var(--acc);stroke:var(--surface);stroke-width:3;transition:r .15s}
+.mk text{fill:#fff;font-weight:700;font-size:15px;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.mk.actif circle{fill:var(--text)}
+.mk:hover circle{r:20}
+.mq-info{margin:14px 0 10px;padding:14px 16px;border-radius:14px;background:var(--soft);font-size:15.5px;min-height:52px}
+.mq-info b{color:var(--acc)}
+.mq-liste{list-style:none;padding:0!important;margin:0;display:flex;flex-wrap:wrap;gap:8px}
+.mq-liste button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 13px 7px 7px;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.mq-liste button span{width:22px;height:22px;border-radius:50%;background:var(--acc);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}
+.mq-liste button.actif{border-color:var(--text)}
+.mq-liste button.actif span{background:var(--text);color:var(--surface)}
+.fig{margin:16px 0;border-radius:14px;border:1px solid var(--line);background:var(--bg);overflow:hidden}
+.fig svg{display:block;width:100%;height:auto}
+.leg{font-size:13.5px;color:var(--muted);margin:-6px 0 14px}
+/* SVG thème */
+.s-surf{fill:var(--surface)} .s-soft{fill:var(--soft)} .s-soft2{fill:var(--soft2)} .s-line{stroke:var(--line);fill:none}
+.s-txt{fill:var(--text)} .s-mut{fill:var(--muted)} .s-acc{fill:var(--acc)} .s-accs{fill:color-mix(in srgb,var(--acc) 16%,var(--surface))}
+.s-ok{fill:var(--ok)} .s-ko{fill:var(--ko)} .s-blanc{fill:#fff}
+.s-bord{stroke:var(--line);stroke-width:1.5}
+.s-fl{stroke:var(--muted);stroke-width:2;fill:none}
+/* quiz */
+.q{padding-bottom:6px}
+.q h3{margin-top:0;font-size:18px;line-height:1.4}
+.choix{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.choix button{text-align:left;border:1.5px solid var(--line);background:var(--surface);border-radius:14px;padding:13px 16px;cursor:pointer;font-size:16px;display:flex;gap:12px;align-items:flex-start}
+.choix button:hover:not([disabled]){border-color:var(--acc)}
+.choix button .l{font-weight:700;color:var(--muted);flex:none;width:18px}
+.choix button[disabled]{cursor:default}
+.choix button.bon{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 9%,transparent)}
+.choix button.bon .l{color:var(--ok)}
+.choix button.faux{border-color:var(--ko);background:color-mix(in srgb,var(--ko) 8%,transparent)}
+.choix button.faux .l{color:var(--ko)}
+.expl{font-size:15.5px;padding:12px 14px;border-radius:12px;background:var(--soft)}
+.expl b.ok{color:var(--ok)} .expl b.ko{color:var(--ko)}
+.score{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.btn{border:0;background:var(--acc);color:#fff;border-radius:999px;padding:12px 20px;font-weight:600;cursor:pointer;font-size:15px;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn.sec{background:var(--soft);color:var(--text)}
+.btn.petit{padding:7px 13px;font-size:13.5px}
+/* cartes */
+.filtres{display:flex;gap:8px;margin:0 0 18px;flex-wrap:wrap}
+.filtres button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 14px;font-size:14px;cursor:pointer}
+.filtres button.actif{background:var(--text);color:var(--surface);border-color:var(--text)}
+.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.vc{perspective:1000px;min-height:210px}
+.vc-in{position:relative;width:100%;height:100%;min-height:210px;transition:transform .45s;transform-style:preserve-3d;cursor:pointer}
+.vc.tourne .vc-in{transform:rotateY(180deg)}
+.vc-f{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;border:1px solid var(--line);background:var(--surface);padding:20px;display:flex;flex-direction:column;box-shadow:var(--shadow)}
+.vc-f.dos{transform:rotateY(180deg);background:var(--soft)}
+.vc-terme{font-size:21px;font-weight:650;margin:auto 0;letter-spacing:-.01em}
+.vc-aide{font-size:12.5px;color:var(--muted)}
+.vc-def{font-size:15px;flex:1;overflow:auto}
+.vc-bt{display:flex;gap:8px;margin-top:10px}
+.vc-bt button{flex:1;border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:8px;font-size:14px;cursor:pointer;font-weight:550}
+.vc-bt button.ok.on{border-color:var(--ok);color:var(--ok)}
+.vc-bt button.rv.on{border-color:var(--ko);color:var(--ko)}
+.pastille{font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;align-self:flex-start}
+.pastille.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+.pastille.rv{background:color-mix(in srgb,var(--ko) 12%,transparent);color:var(--ko)}
+/* accueil */
+.hero{padding:10px 0 18px}
+.mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;margin:24px 0}
+.mod{display:flex;flex-direction:column;gap:12px;text-decoration:none;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);transition:transform .15s}
+.mod:hover{transform:translateY(-2px)}
+.mod .haut{display:flex;align-items:center;justify-content:space-between}
+.anneau{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.anneau span{width:42px;height:42px;border-radius:50%;background:var(--surface);display:grid;place-items:center}
+.mod h3{margin:0;font-size:19px}
+.mod p{margin:0;font-size:14.5px;color:var(--muted)}
+.mod .mono{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;color:#fff;font-weight:700}
+.etapes3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:10px 0}
+@media (max-width:640px){.etapes3{grid-template-columns:1fr}}
+.etapes3 div{background:var(--soft);border-radius:14px;padding:16px;font-size:15px}
+.etapes3 b{display:block;margin-bottom:4px}
+.etat-sync{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--muted)}
+.etat-sync i{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.etat-sync.envoi i{background:var(--c-omnia)}
+.etat-sync.horsligne i{background:var(--ko)}
+/* entretien */
+.qr{border-top:1px solid var(--line);padding:16px 0}
+.qr:first-of-type{border-top:0}
+.qr-tete{display:flex;gap:14px;align-items:flex-start}
+.qr-tete .txt{flex:1;font-weight:600;font-size:16.5px}
+.qr .rep{margin:10px 0 0 38px;font-size:15.5px;color:var(--text);background:var(--soft);border-radius:12px;padding:12px 14px}
+.coche{width:24px;height:24px;flex:none;border-radius:7px;border:1.5px solid var(--muted);background:transparent;cursor:pointer;display:grid;place-items:center;margin-top:2px}
+.coche.oui{background:var(--ok);border-color:var(--ok)}
+.coche.oui::after{content:"";width:10px;height:5px;border:2.4px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.lien-btn{background:none;border:0;color:var(--acc);font-size:14px;font-weight:600;cursor:pointer;padding:6px 0 0 38px}
+.prompt{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+.prompt:first-child{border-top:0}
+.prompt div{flex:1;font-size:15.5px}
+.sources{font-size:13.5px;color:var(--muted)}
+.sources a{word-break:break-all}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--text);color:var(--surface);padding:10px 18px;border-radius:99px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:40}
+.toast.vu{opacity:1;transform:translateX(-50%)}
+@media (min-width:920px){.toast{bottom:32px}}
+.pied{margin-top:40px;font-size:13px;color:var(--muted)}
+.pied button{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:13px;padding:0}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <main id="main"></main>
+</div>
+<nav class="tabbar" id="tabbar"></nav>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+/* ---------- petites aides de dessin SVG ---------- */
+const R=(x,y,w,h,c="s-surf",rx=6,extra="")=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" class="${c}" ${extra}/>`;
+const RB=(x,y,w,h,c="s-surf",rx=8)=>R(x,y,w,h,c+" s-bord",rx);
+const T=(x,y,s,c="s-txt",sz=14,w=400,a="start")=>`<text x="${x}" y="${y}" class="${c}" font-size="${sz}" font-weight="${w}" text-anchor="${a}" font-family="-apple-system,Segoe UI,Roboto,sans-serif">${s}</text>`;
+const BARS=(x,y,ws,gap=16,h=8,c="s-soft2")=>ws.map((w,i)=>R(x,y+i*gap,w,h,c,4)).join("");
+const C=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" class="${c}"/>`;
+const FL=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="s-fl" marker-end="url(#pointe)"/>`;
+const DEFS=`<defs><marker id="pointe" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" class="s-mut"/></marker></defs>`;
+function chevrons(x,y,etapes,courante,w=96,h=34){
+  return etapes.map((e,i)=>{const X=x+i*(w+4),c=i<courante?"s-acc":i===courante?"s-txt":"s-soft2",tc=i<=courante?"s-blanc":"s-mut";
+    const p=`M${X},${y} L${X+w-12},${y} L${X+w},${y+h/2} L${X+w-12},${y+h} L${X},${y+h} L${X+(i?12:0)},${y+h/2} Z`;
+    return `<path d="${p}" class="${c}"/>`+T(X+w/2+(i?4:-2),y+h/2+5,e,tc,12,600,"middle");}).join("");
+}
+/* ---------- maquettes ---------- */
+const MQ={};
+MQ.claude={
+ svg:()=>RB(1,1,798,478,"s-surf",14)+R(1,1,170,478,"s-soft",14)+R(150,1,21,478,"s-soft",0)
+  +RB(16,20,140,34,"s-surf",17)+T(36,42,"+  New chat","s-txt",14,600)
+  +T(22,92,"Projects","s-txt",14)+T(22,122,"Artifacts","s-txt",14)
+  +T(22,168,"RECENTS","s-mut",11,600)+BARS(22,184,[118,96,124,88,104],26,9)
+  +C(34,450,13,"s-soft2")+T(54,455,"Compte","s-mut",13)
+  +R(318,36,190,46,"s-accs",16)+T(332,64,"Résume ce compte rendu…","s-txt",13)
+  +C(200,118,12,"s-acc")+BARS(222,110,[270,250,280,190],18,9)
+  +R(222,192,280,96,"s-soft",10)+T(236,214,"Artifact : Plan de révision","s-txt",12,600)+BARS(236,228,[200,170,220],16,7,"s-soft2")
+  +BARS(222,306,[260,210],18,9)
+  +RB(190,386,320,76,"s-surf",16)+T(208,412,"Écrire à Claude…","s-mut",14)
+  +C(214,444,13,"s-soft")+T(214,449,"+","s-txt",17,600,"middle")
+  +R(372,432,84,24,"s-soft",12)+T(414,449,"Sonnet ▾","s-txt",12,600,"middle")
+  +C(486,444,14,"s-acc")+T(486,449,"↑","s-blanc",14,700,"middle")
+  +RB(530,16,254,448,"s-surf",12)+T(548,44,"Plan de révision","s-txt",15,650)
+  +R(690,28,40,22,"s-soft",6)+T(710,43,"Copy","s-mut",11,600,"middle")+R(734,28,44,22,"s-soft",6)+T(756,43,"Export","s-mut",11,600,"middle")
+  +R(548,64,218,1,"s-soft2",0)
+  +[0,1,2,3,4].map(i=>T(548,94+i*40,"Jour "+(i+1),"s-acc",12,700)+BARS(600,85+i*40,[150,110],14,7)).join(""),
+ points:[
+  {n:1,x:150,y:26,t:"New chat",d:"Ouvre une conversation vierge. Une conversation par sujet : Claude ne mélange pas les sujets et répond mieux."},
+  {n:2,x:110,y:88,t:"Projects",d:"Un dossier de travail : des instructions durables (le rôle, le ton) et des fichiers de référence que Claude relit dans chaque conversation du projet."},
+  {n:3,x:110,y:118,t:"Artifacts",d:"La liste des contenus que Claude a fabriqués : documents, petites pages, tableaux. On les retrouve ici sans fouiller les conversations."},
+  {n:4,x:196,y:150,t:"La conversation",d:"Vos messages à droite, les réponses de Claude à gauche. On peut relancer, corriger, demander « plus court » : c'est un dialogue, pas une question unique."},
+  {n:5,x:240,y:470,t:"Le bouton +",d:"Joindre un fichier (PDF, Word, Excel, image), ajouter un connecteur (Google Drive, GitHub…) ou régler la recherche web selon l'interface."},
+  {n:6,x:414,y:404,t:"Sélecteur de modèle",d:"Choisit le « cerveau » : Opus (le plus fort, plus lent), Sonnet (le bon compromis), Haiku (le plus rapide pour les tâches simples)."},
+  {n:7,x:650,y:76,t:"Panneau Artifact",d:"Quand Claude produit un livrable, il s'ouvre ici, à côté de la conversation. On peut le modifier en le demandant, le copier ou l'exporter."}]
+};
+MQ.sf={
+ svg:()=>RB(1,1,798,478,"s-surf",14)+R(1,1,798,50,"s-soft",14)+R(1,30,798,21,"s-soft",0)
+  +[0,1,2].map(r=>[0,1,2].map(c=>C(22+c*8,17+r*8,2.6,"s-acc")).join("")).join("")+T(56,31,"Sales","s-txt",15,650)
+  +RB(240,12,320,28,"s-surf",14)+T(258,31,"🔍  Rechercher dans Salesforce…","s-mut",13)+C(764,26,13,"s-soft2")
+  +["Home","Accounts","Contacts","Opportunities","Leads","Reports","Dashboards"].map((n,i)=>T(22+[0,62,142,222,330,388,454][i],78,n,n==="Opportunities"?"s-txt":"s-mut",13,n==="Opportunities"?650:400)).join("")
+  +R(222,86,92,3,"s-acc",1)+R(1,92,798,1,"s-soft2",0)
+  +RB(16,106,768,74,"s-surf",10)+R(32,122,40,40,"s-acc",8)+T(52,148,"★","s-blanc",17,700,"middle")
+  +T(86,132,"Opportunité","s-mut",12)+T(86,156,"Mme Dupont — Tank Louis","s-txt",18,650)
+  +T(430,132,"Montant","s-mut",11)+T(430,152,"9 800 €","s-txt",14,600)+T(530,132,"Date de clôture","s-mut",11)+T(530,152,"15/12","s-txt",14,600)+T(650,132,"Propriétaire","s-mut",11)+T(650,152,"C. Martin","s-txt",14,600)
+  +chevrons(16,194,["Qualific.","Besoins","Proposition","Négociation","Gagnée"],2,148,34)
+  +RB(16,242,500,222,"s-surf",10)+T(34,270,"Details","s-txt",14,650)+R(30,278,52,3,"s-acc",1)+T(104,270,"Related","s-mut",14)
+  +[["Nom du compte","Mme Dupont"],["Étape","Proposition"],["Probabilité","75 %"],["Source","Site web"],["Boutique","Paris — Paix"]].map((r,i)=>T(34,310+i*30,r[0],"s-mut",12)+T(190,310+i*30,r[1],"s-txt",13,550)).join("")
+  +RB(530,242,254,222,"s-surf",10)+T(548,270,"Activity","s-txt",14,650)
+  +[["✉","E-mail envoyé"],["☏","Appel — choix taille"],["▣","RDV boutique 12/12"]].map((a,i)=>C(560,304+i*48,13,"s-accs")+T(560,309+i*48,a[0],"s-acc",12,700,"middle")+T(582,301+i*48,a[1],"s-txt",13,550)+R(582,310+i*48,120,6,"s-soft2",3)).join("")
+  +T(548,452,"Chatter : échanges internes","s-mut",12),
+ points:[
+  {n:1,x:32,y:62,t:"App Launcher",d:"Les 9 points ouvrent la liste de toutes les applications (Sales, Service, Marketing…). C'est la porte d'entrée vers chaque « Cloud »."},
+  {n:2,x:574,y:26,t:"Recherche globale",d:"Trouve n'importe quel enregistrement : un client, un e-mail, un numéro de dossier. Réflexe numéro 1 avant de créer un doublon."},
+  {n:3,x:400,y:62,t:"Onglets",d:"Un onglet par type de données (objet) : Comptes, Contacts, Opportunités, Pistes, Rapports, Tableaux de bord. Ils ouvrent une vue de liste."},
+  {n:4,x:30,y:106,t:"Highlights panel",d:"Le bandeau du haut d'une fiche : le nom et les 3 ou 4 champs les plus importants, plus les boutons d'action (modifier, convertir…)."},
+  {n:5,x:470,y:186,t:"Path",d:"Les chevrons montrent l'étape de la vente. Ici : Proposition. On avance d'une étape en cliquant ; chaque étape porte ses conseils."},
+  {n:6,x:140,y:262,t:"Details / Related",d:"Details : tous les champs de la fiche. Related : ce qui y est rattaché (contacts, dossiers SAV, commandes, fichiers)."},
+  {n:7,x:780,y:262,t:"Activity et Chatter",d:"L'historique des e-mails, appels, rendez-vous et tâches ; Chatter sert aux échanges internes sur la fiche."}]
+};
+MQ.jira={
+ svg:()=>RB(1,1,798,478,"s-surf",14)+R(1,1,798,48,"s-soft",14)+R(1,28,798,21,"s-soft",0)
+  +R(18,14,22,22,"s-acc",6)+RB(240,11,280,28,"s-surf",14)+T(258,30,"🔍  Search","s-mut",13)
+  +R(536,11,86,28,"s-acc",8)+T(579,30,"+ Create","s-blanc",13,650,"middle")+T(700,31,"🔔","s-mut",15)+C(764,25,13,"s-soft2")
+  +R(1,49,160,430,"s-soft",0)+T(18,82,"Site Boutique","s-txt",14,650)+T(18,100,"Projet logiciel","s-mut",11)
+  +["Timeline","Backlog","Board","Reports","Releases"].map((n,i)=>(n==="Board"?R(10,120+i*34,140,28,"s-accs",8):"")+T(22,139+i*34,n,n==="Board"?"s-txt":"s-mut",13,n==="Board"?650:400)).join("")
+  +T(184,82,"Sprint 12","s-txt",18,650)+T(184,102,"Objectif : prise de rendez-vous en boutique","s-mut",12)
+  +RB(658,66,124,28,"s-surf",8)+T(720,85,"Complete sprint","s-txt",12,600,"middle")
+  +[["TO DO",[["BTQ-14","Recevoir la confirmation","3"],["BTQ-17","Bug : créneau en double","1"]]],["IN PROGRESS",[["BTQ-12","Choisir un créneau","5"]]],["DONE",[["BTQ-11","Choisir une boutique","3"],["BTQ-15","Configurer l'agenda","2"]]]].map((col,ci)=>{
+    const X=184+ci*202;return R(X,118,190,350,"s-soft",10)+T(X+14,140,col[0],"s-mut",11,700)+col[1].map((c,i)=>{const Y=154+i*96;
+      return RB(X+10,Y,170,84,"s-surf",8)+T(X+22,Y+24,c[1],"s-txt",12.5,600)+R(X+22,Y+58,12,12,c[0]==="BTQ-17"?"s-ko":ci===2&&i===1?"s-acc":"s-ok",3)+T(X+40,Y+68,c[0],"s-mut",11,600)
+      +R(X+120,Y+56,22,18,"s-soft2",9)+T(X+131,Y+69,c[2],"s-txt",11,700,"middle")+C(X+160,Y+65,10,"s-accs");}).join("");}).join(""),
+ points:[
+  {n:1,x:224,y:25,t:"Search",d:"Retrouve un ticket par mot-clé ou par sa clé (BTQ-12). La recherche avancée accepte le langage JQL."},
+  {n:2,x:636,y:25,t:"Create",d:"Crée un ticket : on choisit le projet, le type (Story, Task, Bug), un titre clair, puis on complète la description."},
+  {n:3,x:150,y:173,t:"Barre du projet",d:"Backlog = la liste priorisée de tout ce qui reste à faire. Board = le tableau du sprint en cours. Timeline = la vue planning des epics."},
+  {n:4,x:184,y:118,t:"Colonnes = statuts",d:"Chaque colonne est un statut du workflow : À faire, En cours, Terminé. On fait glisser une carte pour la faire avancer."},
+  {n:5,x:376,y:154,t:"Une carte",d:"Un ticket : son titre, sa clé (BTQ-12), son type (pastille de couleur), la personne assignée (rond) et son estimation."},
+  {n:6,x:516,y:210,t:"Story points",d:"L'estimation de l'effort en points (1, 2, 3, 5, 8…), relative et non en heures. Sert à calculer la vélocité."},
+  {n:7,x:290,y:66,t:"Le sprint",d:"Le nom et l'objectif du sprint en cours (1 à 4 semaines). « Complete sprint » le clôt ; ce qui n'est pas fini retourne au backlog ou au sprint suivant."}]
+};
+MQ.ticket={
+ svg:()=>RB(1,1,798,478,"s-surf",14)
+  +T(28,40,"Site Boutique / BTQ-12","s-mut",12)+R(28,54,14,14,"s-ok",3)+T(50,66,"Story","s-mut",12)
+  +T(28,100,"Choisir un créneau de rendez-vous","s-txt",22,650)
+  +T(28,140,"Description","s-txt",14,650)
+  +T(28,166,"En tant que cliente, je veux choisir un créneau","s-txt",13)+T(28,186,"afin de venir en boutique sans attendre.","s-txt",13)
+  +T(28,222,"Critères d'acceptation","s-txt",14,650)
+  +R(28,234,460,82,"s-soft",8)+T(42,258,"Given  un créneau libre","s-txt",13)+T(42,280,"When   la cliente le sélectionne","s-txt",13)+T(42,302,"Then   il est bloqué pour les autres clientes","s-txt",13)
+  +T(28,348,"Sub-tasks","s-txt",14,650)+[["API des créneaux","s-ok"],["Écran mobile","s-acc"],["Tests","s-soft2"]].map((s,i)=>R(28,360+i*24,12,12,s[1],3)+T(48,371+i*24,s[0],"s-txt",12.5)).join("")
+  +T(28,452,"Activity  ·  Comments","s-mut",13,600)
+  +R(520,24,120,30,"s-acc",8)+T(580,44,"IN PROGRESS ▾","s-blanc",12,700,"middle")
+  +RB(520,70,258,390,"s-surf",10)+T(538,98,"Details","s-txt",14,650)
+  +[["Assignee","Inès (dév.)"],["Reporter","Consultant junior"],["Priority","High ▲"],["Sprint","Sprint 12"],["Story points","5"],["Labels","rdv-boutique"],["Epic","Prise de rendez-vous"]].map((r,i)=>T(538,136+i*44,r[0],"s-mut",12)+T(650,136+i*44,r[1],"s-txt",13,550)).join(""),
+ points:[
+  {n:1,x:20,y:46,t:"Clé et type",d:"La clé (BTQ-12) identifie le ticket partout : on la cite dans un e-mail, un commit, une réunion. Le type ici : Story."},
+  {n:2,x:470,y:100,t:"Titre",d:"Court, concret, du point de vue du résultat : « Choisir un créneau » plutôt que « Calendrier »."},
+  {n:3,x:470,y:170,t:"User story",d:"Le besoin formulé : En tant que… je veux… afin de… Le « afin de » donne le sens et aide à arbitrer."},
+  {n:4,x:500,y:262,t:"Critères d'acceptation",d:"Les conditions vérifiables qui disent si c'est réussi, souvent au format Given / When / Then. Ce sont eux qu'on teste en recette."},
+  {n:5,x:220,y:372,t:"Sous-tâches",d:"Le découpage technique de la story, une personne par sous-tâche si besoin."},
+  {n:6,x:650,y:39,t:"Statut",d:"Le bouton de statut fait avancer le ticket dans son workflow (To Do → In Progress → In Review → Done)."},
+  {n:7,x:770,y:100,t:"Champs",d:"Qui fait (Assignee), qui a demandé (Reporter), la priorité, le sprint, l'estimation, les étiquettes et l'epic parente."}]
+};
+MQ.omnia={
+ svg:()=>{let s=DEFS+R(0,0,800,480,"s-surf",0);
+  s+=`<circle cx="400" cy="250" r="92" class="s-accs"/>`+C(400,250,64,"s-acc")+T(400,244,"Fiche cliente","s-blanc",15,700,"middle")+T(400,264,"unique","s-blanc",15,700,"middle");
+  const st=[[120,90,"Site web","consulte Trinity"],[400,58,"Rendez-vous","réservé en ligne"],[680,90,"Stock","taille 52 ailleurs"],[680,410,"Ship from store","la bague arrive"],[400,442,"Boutique","conseil et achat"],[120,410,"Après l'achat","parcours automatique"]];
+  st.forEach(([x,y],i)=>{const [x2,y2]=st[(i+1)%6];s+=`<path d="M${x},${y} Q${(x+x2)/2+(400-(x+x2)/2)*-.25},${(y+y2)/2+(250-(y+y2)/2)*-.25} ${x2},${y2}" class="s-fl" stroke-dasharray="4 5"/>`;
+    s+=`<line x1="${x}" y1="${y}" x2="${400+(x-400)*.42}" y2="${250+(y-250)*.42}" class="s-line" stroke-width="1.5"/>`;});
+  st.forEach(([x,y,a,b])=>{s+=RB(x-78,y-30,156,60,"s-surf",14)+T(x,y-4,a,"s-txt",14,650,"middle")+T(x,y+16,b,"s-mut",12,400,"middle");});
+  return s;},
+ points:[
+  {n:1,x:44,y:62,t:"Site web",d:"Claire regarde la bague Trinity sur le site et la met en favori. Sa navigation est rattachée à sa fiche si elle est connectée et a consenti."},
+  {n:2,x:324,y:30,t:"Rendez-vous",d:"Elle réserve un créneau en boutique. Le conseiller voit le rendez-vous dans son agenda et la fiche de Claire, favoris compris."},
+  {n:3,x:756,y:62,t:"Stock unifié",d:"La veille, le conseiller voit que la taille 52 n'est pas dans sa boutique mais dans une autre : un seul stock, visible partout."},
+  {n:4,x:756,y:382,t:"Ship from store",d:"L'autre boutique expédie la bague à temps. Le stock des boutiques sert aussi les ventes des autres canaux."},
+  {n:5,x:324,y:470,t:"Boutique",d:"En boutique, le conseiller note ses goûts et son consentement à être recontactée (RGPD). L'achat crée la commande et met à jour la fiche."},
+  {n:6,x:44,y:382,t:"Après l'achat",d:"Trois semaines plus tard, un parcours automatique envoie des conseils d'entretien, puis une offre d'extension de garantie."},
+  {n:7,x:470,y:180,t:"Au centre",d:"À chaque étape, tout se rattache à la même fiche : c'est la vue client unique, le cœur d'un projet omnicanal."}]
+};
+function maquette(id){const m=MQ[id];
+  return `<figure class="mq" data-mq="${id}"><div class="mq-svg"><svg viewBox="0 0 800 480" role="img" aria-label="Maquette de l'interface">${m.svg()}${m.points.map(p=>`<g class="mk" data-act="point" data-mq="${id}" data-n="${p.n}" tabindex="0" role="button" aria-label="${p.t}"><circle cx="${p.x}" cy="${p.y}" r="17"/><text x="${p.x}" y="${p.y}">${p.n}</text></g>`).join("")}</svg></div>
+  <div class="mq-info" id="info-${id}">Touchez un numéro pour voir à quoi sert la zone.</div>
+  <ol class="mq-liste">${m.points.map(p=>`<li><button data-act="point" data-mq="${id}" data-n="${p.n}"><span>${p.n}</span>${p.t}</button></li>`).join("")}</ol></figure>`;}
+/* figures fixes */
+const FIG={};
+FIG.conversion=()=>`<div class="fig"><svg viewBox="0 0 800 300">${DEFS}${R(0,0,800,300,"s-surf",0)}
+ ${RB(40,110,170,80,"s-accs",14)}${T(125,145,"Lead (piste)","s-txt",16,650,"middle")}${T(125,168,"formulaire du site","s-mut",12,400,"middle")}
+ ${FL(214,150,300,150)}${T(258,138,"Convert","s-acc",13,700,"middle")}
+ ${[["Account (compte)","le client ou le foyer",30],["Contact","la personne",120],["Opportunity","la vente possible",210]].map(([a,b,y])=>RB(310,y,220,64,"s-surf",14)+T(420,y+28,a,"s-txt",15,650,"middle")+T(420,y+48,b,"s-mut",12,400,"middle")).join("")}
+ ${T(560,252,"(facultative à la conversion)","s-mut",12)}
+ ${FL(534,242,600,242)}${RB(610,210,160,64,"s-soft",14)}${T(690,238,"Case","s-txt",15,650,"middle")}${T(690,258,"plus tard : le SAV","s-mut",12,400,"middle")}
+</svg></div><p class="leg">Une piste convertie devient trois enregistrements reliés. Le dossier SAV (Case) se rattache ensuite au même compte.</p>`;
+FIG.hierarchie=()=>`<div class="fig"><svg viewBox="0 0 800 330">${DEFS}${R(0,0,800,330,"s-surf",0)}
+ ${RB(270,20,260,60,"s-accs",14)}${T(400,46,"Epic","s-txt",16,700,"middle")}${T(400,66,"Prise de rendez-vous en boutique","s-mut",12,400,"middle")}
+ ${[90,330,570].map((x,i)=>FL(400,82,x+70,128)).join("")}
+ ${[["Story","Choisir une boutique",20],["Story","Choisir un créneau",260],["Bug","Créneau en double",500]].map(([a,b,x])=>RB(x,132,240,58,"s-surf",14)+T(x+120,156,a,"s-txt",15,650,"middle")+T(x+120,176,b,"s-mut",12,400,"middle")).join("")}
+ ${FL(380,192,300,240)}${FL(380,192,460,240)}
+ ${[["Sub-task","API des créneaux",200],["Sub-task","Écran mobile",400]].map(([a,b,x])=>RB(x,244,190,54,"s-soft",12)+T(x+95,266,a,"s-txt",14,650,"middle")+T(x+95,284,b,"s-mut",12,400,"middle")).join("")}
+ ${RB(620,244,160,54,"s-soft",12)}${T(700,266,"Task","s-txt",14,650,"middle")}${T(700,284,"Configurer l'agenda","s-mut",12,400,"middle")}
+</svg></div><p class="leg">L'epic regroupe des stories (besoins), des tâches (travail technique) et des bugs ; chacun peut se découper en sous-tâches.</p>`;
+FIG.pipeline=()=>`<div class="fig"><svg viewBox="0 0 800 120">${R(0,0,800,120,"s-surf",0)}${chevrons(14,30,["Prospecting","Qualification","Needs Anal.","Value Prop.","Proposal","Negotiation","Closed Won"],4,106,40)}${T(400,100,"Le Path : une flèche par étape ; l'étape en cours est foncée","s-mut",12,400,"middle")}</svg></div>`;
+FIG.claude_flux=()=>`<div class="fig"><svg viewBox="0 0 800 170">${DEFS}${R(0,0,800,170,"s-surf",0)}
+ ${[["1. Je demande","rôle, contexte, format"],["2. Claude répond","texte, tableau, Artifact"],["3. Je vérifie","chiffres, noms, sources"],["4. J'affine","« plus court », « en tableau »"]].map(([a,b],i)=>RB(20+i*195,50,170,70,i===2?"s-accs":"s-surf",14)+T(105+i*195,80,a,"s-txt",14,650,"middle")+T(105+i*195,101,b,"s-mut",12,400,"middle")+(i<3?FL(192+i*195,85,213+i*195,85):"")).join("")}
+ ${T(400,150,"On boucle 2 ou 3 fois : c'est normal, c'est même la bonne façon de faire","s-mut",12,400,"middle")}</svg></div>`;
+/* ---------- contenu ---------- */
+const MODULES=[
+{id:"claude",nom:"Claude",mono:"C",couleur:"--c-claude",resume:"L'assistant d'IA : l'interface, les modèles, bien demander, les limites.",
+ intro:"Claude est un assistant d'intelligence artificielle. En une heure, on sait s'en servir proprement au quotidien d'un consultant — et en parler en entretien.",
+ chapitres:[
+ {t:"C'est quoi, Claude ?",h:`<p>Claude est un <b>assistant d'intelligence artificielle</b> conçu par l'entreprise Anthropic. On lui écrit en langage courant ; il répond, rédige, résume, analyse un document ou un tableau, et peut écrire du code.</p>
+ <p>Il existe dans un navigateur (<code>claude.ai</code>), en application pour Mac et Windows, et sur téléphone. Il lit les fichiers qu'on lui donne et, selon l'offre, cherche sur le web ou se connecte à des outils comme Google Drive.</p>
+ <div class="note"><b>Image à retenir :</b> un collègue très rapide qui a énormément lu, mais qui peut se tromper avec assurance. On lui confie le premier jet ; on garde la vérification.</div>${FIG.claude_flux()}`},
+ {t:"L'interface, zone par zone",h:`<p>Voici à quoi ressemble l'écran de claude.ai. Les libellés sont en anglais dans l'outil.</p>${maquette("claude")}`},
+ {t:"Les modèles : lequel choisir ?",h:`<p>Le <b>modèle</b> est le « cerveau » qui répond. On le choisit dans le sélecteur sous la zone de saisie.</p>
+ <div class="tabwrap"><table><tr><th>Modèle</th><th>Point fort</th><th>Pour quoi faire</th></tr>
+ <tr><td><b>Opus</b></td><td>Le plus puissant, plus lent</td><td>Analyse complexe, raisonnement long, document important</td></tr>
+ <tr><td><b>Sonnet</b></td><td>Le bon compromis</td><td>Le travail courant : rédiger, synthétiser, analyser</td></tr>
+ <tr><td><b>Haiku</b></td><td>Le plus rapide</td><td>Tâches simples et répétitives : classer, extraire, reformuler</td></tr></table></div>
+ <p>L'option de <b>réflexion étendue</b> (extended thinking) laisse le modèle raisonner plus longtemps avant de répondre : utile pour un problème difficile, inutile pour un e-mail.</p>`},
+ {t:"Projets, Artifacts et fichiers",h:`<h3>Projects</h3><p>Un <b>projet</b> est un espace de travail qui regroupe deux choses : des <b>instructions</b> (le rôle, le ton, la langue, appliqués à toutes les conversations du projet) et une <b>base de connaissances</b> (des fichiers de référence : fiche de poste, cahier des charges, compte rendu).</p>
+ <h3>Artifacts</h3><p>Un <b>Artifact</b> est un contenu fabriqué par Claude qui s'ouvre à côté de la conversation : un document, une petite page web, un tableau de bord, un tableur. On le modifie en le demandant, on le copie ou on l'exporte.</p>
+ <h3>Fichiers</h3><p>Claude lit les PDF, Word (DOCX), Excel (XLSX), CSV, textes et images (JPEG, PNG…). Il ne lit pas les programmes exécutables.</p>
+ <div class="note"><b>Astuce :</b> pour un sujet qui dure (un client, une mission, cet entretien), créer un projet plutôt que de tout recoller à chaque conversation.</div>`},
+ {t:"Bien demander : 6 règles",h:`<p>La qualité de la réponse dépend surtout de la qualité de la demande, qu'on appelle le <b>prompt</b>.</p>
+ <div class="tabwrap"><table><tr><th>Règle</th><th>Avant</th><th>Après</th></tr>
+ <tr><td><b>1. Rôle et but</b></td><td>« Fais-moi un plan. »</td><td>« Tu es consultant senior. Fais un plan de révision de 5 jours pour un entretien de consultant junior Salesforce. »</td></tr>
+ <tr><td><b>2. Contexte</b></td><td>« Résume ce document. »</td><td>« Voici la fiche de poste d'un client du luxe. Résume les compétences attendues en 5 puces. »</td></tr>
+ <tr><td><b>3. Format</b></td><td>« Parle-moi de gestion de projet. »</td><td>« Explique les 4 phases d'un projet en tableau : phase, objectif, livrable. »</td></tr>
+ <tr><td><b>4. Longueur</b></td><td>« Écris un mail au client. »</td><td>« Écris un mail de 120 mots pour reporter la réunion d'une semaine, ton formel. »</td></tr>
+ <tr><td><b>5. Vérification</b></td><td>« Quel est le chiffre de croissance ? »</td><td>« … Indique la source et dis si tu n'es pas sûr. »</td></tr>
+ <tr><td><b>6. Itérer</b></td><td>Une question, puis abandon</td><td>« Plus court, et remplace le jargon par des mots simples. »</td></tr></table></div>`},
+ {t:"Les limites à connaître",h:`<ul><li><b>Hallucinations :</b> Claude peut inventer un fait, un chiffre ou une référence avec aplomb. Tout chiffre, nom ou citation se vérifie à la source.</li>
+ <li><b>Date des connaissances :</b> le modèle a appris jusqu'à une certaine date. Pour l'actualité, il faut la recherche web, puis vérifier.</li>
+ <li><b>Données du client :</b> ne pas coller de données personnelles, de contrat ou de secret d'un client sans l'accord de l'entreprise et sans savoir si le compte est professionnel, avec une politique de conservation des données claire.</li>
+ <li><b>Responsabilité :</b> ce qui part chez le client reste le travail du consultant. Il relit et il signe.</li></ul>
+ <div class="note prudence"><b>En entretien :</b> citer ces limites montre de la maturité. « Je m'en sers pour aller plus vite sur le premier jet, et je vérifie tout ce qui est factuel. »</div>`},
+ {t:"Exemple : préparer cet entretien avec Claude",h:`<ol><li>Créer un projet « Entretien Cartier ». Dans les instructions : « Tu es coach d'entretien pour un consultant junior en France. Réponds en français, avec des exemples concrets. »</li>
+ <li>Ajouter la fiche de poste (PDF) à la base de connaissances du projet.</li>
+ <li>Demander : « Liste les 8 compétences attendues par cette fiche, avec un niveau de priorité. »</li>
+ <li>Demander : « Fais un plan de révision de 5 jours, une heure par jour, en tableau. »</li>
+ <li>Demander : « Pose-moi 10 questions d'entretien sur Salesforce et Jira, une à la fois, et corrige mes réponses. »</li>
+ <li>Demander : « Simule un entretien de 20 minutes avec un recruteur exigeant. Une question à la fois. »</li>
+ <li>Vérifier les noms de produits cités dans les réponses avant de les répéter en entretien.</li></ol>
+ <h3>10 prompts prêts à copier</h3><div id="prompts"></div>`}
+ ],
+ prompts:["Résume ce compte rendu de réunion en 6 puces : décisions, actions (qui, quand), points ouverts.","Rédige un mail de relance au client, 100 mots, ton poli, pour obtenir la validation du cahier des charges avant vendredi.","Transforme ces notes brutes en compte rendu structuré avec un tableau : sujet, décision, responsable, échéance.","Liste les risques d'un projet de migration de données, avec probabilité, impact et action de réduction, en tableau.","Explique ce concept à un débutant en 5 phrases, avec un exemple concret : [concept].","Prépare le plan d'une présentation de 8 diapositives : titre, message clé et contenu de chaque diapo.","Relis ce texte et corrige l'orthographe et le style sans changer le sens. Liste les modifications.","Crée un tableau Excel de suivi des tâches : tâche, responsable, statut, échéance. Je te donne les lignes ensuite.","Voici deux propositions de solution. Compare-les sur le coût, le délai et le risque, puis recommande-en une avec ses limites.","Pose-moi 5 questions, une à une, pour cadrer cette demande client floue avant de proposer une réponse."],
+ quiz:[
+ {q:"Quel modèle choisir pour classer rapidement 500 e-mails simples ?",c:["Opus","Sonnet","Haiku","Aucun, il faut le faire à la main"],b:2,e:"Haiku est le plus rapide et le plus léger : idéal pour les tâches simples et répétitives."},
+ {q:"Où mettre des instructions qui doivent valoir pour toutes les conversations d'un même sujet ?",c:["Dans chaque message","Dans les instructions du projet","Dans un Artifact","Dans le nom de la conversation"],b:1,e:"Les instructions d'un projet s'appliquent à toutes ses conversations."},
+ {q:"Qu'est-ce qu'un Artifact ?",c:["Une pièce jointe envoyée par l'utilisateur","Un contenu créé par Claude, ouvert à côté de la conversation","Un connecteur vers Google Drive","Un réglage de style"],b:1,e:"Document, page, tableau… un livrable qu'on modifie, copie ou exporte."},
+ {q:"Quel fichier Claude ne lit pas ?",c:["Un PDF","Un classeur XLSX","Une image JPEG","Un programme .exe"],b:3,e:"Documents, tableurs et images courants sont acceptés, pas les programmes exécutables."},
+ {q:"Claude cite un chiffre dans sa réponse. Que faire ?",c:["Le reprendre tel quel","Le vérifier à la source","Le traduire","Le mettre en gras"],b:1,e:"Claude peut se tromper avec assurance (hallucination) ; le consultant reste responsable."},
+ {q:"À quoi sert la recherche web ?",c:["À effacer l'historique","À consulter des informations récentes sur internet","À connecter Gmail","À choisir le modèle"],b:1,e:"Elle complète ce que le modèle a appris jusqu'à sa date limite."},
+ {q:"Qu'apporte la réflexion étendue ?",c:["Des réponses plus longues","Un raisonnement plus poussé avant de répondre","Une traduction automatique","Un accès à internet"],b:1,e:"Utile pour un problème difficile ; inutile pour une tâche simple."},
+ {q:"Avant de coller un contrat client dans Claude, il faut :",c:["Rien de particulier","Vérifier l'accord de l'entreprise et la politique de données du compte","Le renommer","Le convertir en PDF"],b:1,e:"Les données d'un client sont confidentielles."}],
+ vocab:[["Prompt","La demande écrite à Claude. Meilleur prompt : rôle, contexte, format, longueur."],["Modèle","Le « cerveau » qui répond : Opus, Sonnet ou Haiku."],["Projet","Espace de travail : instructions durables + fichiers de référence."],["Base de connaissances","Les fichiers d'un projet que Claude relit dans chaque conversation."],["Artifact","Livrable créé par Claude, ouvert à côté de la conversation."],["Hallucination","Une réponse fausse donnée avec assurance. D'où la vérification."],["Connecteur","Lien vers un autre outil (Drive, Gmail, GitHub) pour que Claude y lise."],["Contexte","Tout ce que Claude a sous les yeux : la conversation, les fichiers, les instructions."],["Réflexion étendue","Option qui laisse le modèle raisonner plus longtemps avant de répondre."],["Itérer","Affiner la réponse par petites demandes successives."]],
+ sources:["https://support.claude.com/en/articles/8114491-what-is-claude","https://support.claude.com/en/articles/9519177-how-can-i-create-and-manage-projects","https://support.claude.com/en/articles/9487310-what-are-artifacts-and-how-do-i-use-them","https://platform.claude.com/docs/en/models/overview"]},
+
+{id:"salesforce",nom:"Salesforce",mono:"S",couleur:"--c-sf",resume:"Le CRM : les Clouds, l'écran Lightning, les objets, le pipeline de vente.",
+ intro:"Salesforce est le CRM le plus répandu : l'outil où une entreprise garde tout ce qu'elle sait de ses clients. Richemont, le groupe de Cartier, l'utilise depuis 2019.",
+ chapitres:[
+ {t:"C'est quoi, un CRM ?",h:`<p>Un <b>CRM</b> (Customer Relationship Management, gestion de la relation client) est le carnet d'adresses intelligent de l'entreprise : qui sont les clients, ce qu'ils ont acheté, ce qu'on leur a dit, ce qu'on doit faire ensuite.</p>
+ <p><b>Salesforce</b> est un CRM en ligne (on parle de <b>SaaS</b> : on s'y connecte par le navigateur, rien à installer). On le <b>paramètre</b> (champs, écrans, règles) plus qu'on ne le programme ; le consultant traduit le besoin métier en paramétrage.</p>
+ <div class="note"><b>Exemple fil rouge :</b> Mme Dupont, cliente fictive, s'intéresse à une montre Tank sur le site Cartier. On va suivre sa fiche de bout en bout.</div>`},
+ {t:"Les Clouds : une famille d'outils",h:`<p>Salesforce vend plusieurs produits appelés <b>Clouds</b>, qui partagent la même base de clients.</p>
+ <div class="tabwrap"><table><tr><th>Cloud</th><th>À quoi il sert</th><th>Chez une maison de luxe</th></tr>
+ <tr><td><b>Sales Cloud</b></td><td>Pistes, opportunités, ventes</td><td>Suivre une vente importante ou une commande spéciale</td></tr>
+ <tr><td><b>Service Cloud</b></td><td>Le service client : dossiers (Cases)</td><td>Réparation, réglage de bracelet, réclamation</td></tr>
+ <tr><td><b>Marketing Cloud</b></td><td>E-mails, parcours automatiques</td><td>Conseils d'entretien après un achat, invitations</td></tr>
+ <tr><td><b>Commerce Cloud</b></td><td>Le site de vente en ligne</td><td>Boutique en ligne</td></tr>
+ <tr><td><b>Data 360</b> (ex Data Cloud)</td><td>Réunir les données de toutes les sources</td><td>La fiche client unique</td></tr>
+ <tr><td><b>Agentforce</b></td><td>Des agents d'IA dans Salesforce</td><td>Aide aux conseillers, réponses aux clients</td></tr></table></div>
+ <div class="note"><b>Ce qui est public :</b> Richemont utilise Service Cloud (une fiche client qui fusionne 25 sources de données), Marketing Cloud (dont un parcours après-vente Cartier) et une application de clienteling pour les boutiques.</div>`},
+ {t:"L'écran Lightning, zone par zone",h:`<p><b>Lightning</b> est le nom de l'interface actuelle de Salesforce. Voici la fiche d'une opportunité.</p>${maquette("sf")}`},
+ {t:"Les objets : piste, compte, contact, opportunité",h:`<p>Salesforce range les données dans des <b>objets</b> (des sortes de tableaux). Une ligne d'un objet s'appelle un <b>enregistrement</b>.</p>
+ <ul><li><b>Lead</b> (piste) : une personne intéressée mais pas encore qualifiée. Ex. : Mme Dupont remplit le formulaire du site.</li>
+ <li><b>Account</b> (compte) : le client. <b>Contact</b> : la personne. <b>Opportunity</b> : une vente possible, avec un montant et une date.</li>
+ <li><b>Case</b> : un dossier de service client. <b>Campaign</b> : une action marketing (un événement, un envoi).</li></ul>
+ ${FIG.conversion()}
+ <div class="note"><b>Spécificité luxe (B2C) :</b> pour un particulier, on utilise souvent un <b>compte personnel</b> (Person Account), qui réunit compte et contact en une seule fiche.</div>`},
+ {t:"Le pipeline de vente",h:`<p>Le <b>pipeline</b> est l'ensemble des opportunités en cours, rangées par étape. Chaque étape porte une probabilité de gain, qui sert aux prévisions.</p>${FIG.pipeline()}
+ <div class="tabwrap"><table><tr><th>Étape</th><th>Probabilité</th></tr>
+ <tr><td>Prospecting</td><td>10 %</td></tr><tr><td>Qualification</td><td>10 %</td></tr><tr><td>Needs Analysis</td><td>20 %</td></tr><tr><td>Value Proposition</td><td>50 %</td></tr><tr><td>Id. Decision Makers</td><td>60 %</td></tr><tr><td>Perception Analysis</td><td>70 %</td></tr><tr><td>Proposal / Price Quote</td><td>75 %</td></tr><tr><td>Negotiation / Review</td><td>90 %</td></tr><tr><td>Closed Won · Closed Lost</td><td>100 % · 0 %</td></tr></table></div>
+ <p class="leg">Ce sont les étapes livrées par défaut ; chaque entreprise les renomme et les adapte.</p>`},
+ {t:"Vues de liste, rapports, tableaux de bord",h:`<ul><li><b>Vue de liste</b> : en cliquant sur un onglet, on voit une liste filtrée (« Recently Viewed », « Mes opportunités ouvertes »). On peut créer ses propres filtres.</li>
+ <li><b>Report</b> (rapport) : une requête mise en forme. Ex. : les ventes gagnées ce mois par boutique.</li>
+ <li><b>Dashboard</b> (tableau de bord) : plusieurs rapports en graphiques sur une page, pour un manager.</li></ul>
+ <div class="note"><b>Réflexe de consultant :</b> avant de construire un rapport, demander quelle décision il doit aider à prendre et qui le regarde.</div>`},
+ {t:"Exemple de bout en bout : Mme Dupont",h:`<ol><li>Mme Dupont laisse son e-mail sur le site pour être rappelée au sujet d'une Tank : un <b>Lead</b> se crée.</li>
+ <li>Une conseillère l'appelle, qualifie le besoin (taille, budget, date) et <b>convertit</b> le lead : compte, contact et opportunité se créent.</li>
+ <li>L'opportunité « Tank » (9 800 €, montant fictif) avance dans le <b>Path</b> : besoins, proposition, négociation.</li>
+ <li>Un rendez-vous boutique est noté dans <b>Activity</b>. Elle achète : l'opportunité passe en <b>Closed Won</b>.</li>
+ <li>Deux mois plus tard, elle demande un réglage de bracelet : un <b>Case</b> s'ouvre sur sa fiche, côté Service Cloud.</li>
+ <li>Elle reçoit une invitation à un événement : elle est ajoutée à une <b>Campaign</b>.</li></ol>
+ <p>Tout est rattaché à la même fiche : n'importe quel conseiller, dans n'importe quelle boutique, voit son histoire.</p>`}
+ ],
+ quiz:[
+ {q:"Que veut dire CRM ?",c:["Customer Relationship Management","Central Resource Manager","Client Revenue Model","Cloud Remote Machine"],b:0,e:"Gestion de la relation client : tout ce que l'entreprise sait de ses clients."},
+ {q:"Une personne intéressée mais pas encore qualifiée est un :",c:["Account","Lead","Case","Dashboard"],b:1,e:"Le Lead (piste) se convertit ensuite en compte, contact et éventuellement opportunité."},
+ {q:"Que crée la conversion d'un Lead ?",c:["Un Case","Un Account, un Contact et, si on veut, une Opportunity","Un Dashboard","Une Campaign"],b:1,e:"L'opportunité est facultative au moment de la conversion."},
+ {q:"Une cliente signale un problème sur sa montre. Quel objet ?",c:["Opportunity","Lead","Case","Campaign"],b:2,e:"Le Case est le dossier de service client, géré dans Service Cloud."},
+ {q:"À quoi servent les chevrons (Path) en haut d'une opportunité ?",c:["À naviguer entre les onglets","À montrer et faire avancer l'étape de la vente","À changer de Cloud","À rechercher une fiche"],b:1,e:"Chaque chevron est une étape du pipeline."},
+ {q:"Quel Cloud envoie des parcours d'e-mails automatiques après un achat ?",c:["Sales Cloud","Service Cloud","Marketing Cloud","Commerce Cloud"],b:2,e:"Marketing Cloud, avec par exemple Journey Builder."},
+ {q:"Où trouver la liste de toutes les applications Salesforce ?",c:["Dans la barre de recherche","Dans l'App Launcher (les 9 points)","Dans Chatter","Dans le Path"],b:1,e:"L'App Launcher ouvre Sales, Service, Marketing…"},
+ {q:"Pour une cliente particulière, on utilise souvent :",c:["Un Person Account","Une Campaign","Un Dashboard","Un Lead permanent"],b:0,e:"Le compte personnel réunit compte et contact pour un particulier (B2C)."}],
+ vocab:[["CRM","Gestion de la relation client : l'outil qui garde tout ce qu'on sait des clients."],["SaaS","Logiciel utilisé en ligne, par abonnement, sans installation."],["Objet","Un type de données (Lead, Account…), comme un tableau."],["Enregistrement","Une ligne d'un objet : une fiche."],["Lead","Une piste : quelqu'un d'intéressé, pas encore qualifié."],["Account","Le compte : l'entreprise cliente, ou le client particulier."],["Contact","Une personne rattachée à un compte."],["Opportunity","Une vente possible, avec montant, étape et date de clôture."],["Case","Un dossier de service client (SAV, réclamation)."],["Campaign","Une action marketing (événement, envoi) et ses participants."],["Pipeline","L'ensemble des opportunités en cours, par étape."],["Path","Les chevrons d'étape en haut d'une fiche."],["Lightning","Le nom de l'interface actuelle de Salesforce."],["Dashboard","Une page de graphiques bâtis sur des rapports."],["Person Account","Fiche qui réunit compte et contact pour un particulier."]],
+ sources:["https://www.salesforce.com/eu/blog/richemont-maisons-delight-customers/","https://salesforce.com/eu/customer-success-stories/richemont","https://trailhead.salesforce.com/"]},
+
+{id:"jira",nom:"Jira",mono:"J",couleur:"--c-jira",resume:"Le suivi du travail en équipe : tickets, sprints, Scrum, Kanban, JQL.",
+ intro:"Jira, édité par Atlassian, est l'outil où une équipe projet découpe le travail en tickets et suit leur avancement. Sur un projet Salesforce, c'est souvent là que vivent les demandes.",
+ chapitres:[
+ {t:"C'est quoi, Jira ?",h:`<p><b>Jira</b> sert à suivre le travail d'une équipe. On découpe un besoin en <b>tickets</b> (issues), on les répartit, on les fait avancer de « À faire » à « Terminé ».</p>
+ <p>Dans une équipe <b>agile</b>, il porte le <b>backlog</b> (la liste de tout ce qui reste à faire) et le tableau du <b>sprint</b> en cours. Il va souvent avec <b>Confluence</b>, l'outil de documentation du même éditeur.</p>
+ <div class="note"><b>Exemple fil rouge :</b> « la cliente doit pouvoir prendre rendez-vous en boutique depuis le site ». On va le découper en tickets.</div>`},
+ {t:"Le tableau du sprint, zone par zone",h:`<p>L'écran le plus utilisé : le <b>Board</b> d'un projet. Libellés en anglais, comme dans l'outil.</p>${maquette("jira")}`},
+ {t:"La hiérarchie des tickets",h:`${FIG.hierarchie()}<ul><li><b>Epic</b> : un grand objectif qui regroupe plusieurs stories. « Prise de rendez-vous en boutique ».</li>
+ <li><b>Story</b> : un besoin vu par l'utilisateur, livrable en un sprint. « En tant que cliente, je choisis un créneau. »</li>
+ <li><b>Task</b> : un travail technique sans valeur directe pour l'utilisateur. « Configurer l'agenda des boutiques. »</li>
+ <li><b>Bug</b> : un défaut constaté. « Le créneau de 14 h apparaît deux fois sur mobile. »</li>
+ <li><b>Sub-task</b> : une étape d'une story ou d'une tâche. « Écrire les tests de l'écran. »</li></ul>`},
+ {t:"Un ticket ouvert, zone par zone",h:`<p>Quand on clique sur une carte, le ticket s'ouvre. C'est là que le consultant écrit le besoin.</p>${maquette("ticket")}`},
+ {t:"Scrum, Kanban et les rituels",h:`<div class="tabwrap"><table><tr><th></th><th>Scrum</th><th>Kanban</th></tr>
+ <tr><td><b>Rythme</b></td><td>Des sprints de durée fixe (1 à 4 semaines)</td><td>Un flux continu</td></tr>
+ <tr><td><b>Engagement</b></td><td>Un périmètre choisi au début du sprint</td><td>Une limite de travaux en cours (WIP)</td></tr>
+ <tr><td><b>Rôles</b></td><td>Product Owner, Scrum Master, équipe</td><td>Pas de rôle imposé</td></tr>
+ <tr><td><b>Idéal pour</b></td><td>Construire un produit par étapes</td><td>Un flux de demandes (support, maintenance)</td></tr></table></div>
+ <h3>Les rituels Scrum</h3><ul><li><b>Sprint planning</b> : au début, l'équipe choisit et estime les stories du sprint.</li>
+ <li><b>Daily</b> : 15 minutes chaque jour : ce que j'ai fait, ce que je fais, ce qui me bloque.</li>
+ <li><b>Review</b> : à la fin, on montre ce qui est fini aux parties prenantes.</li>
+ <li><b>Rétrospective</b> : l'équipe regarde sa façon de travailler et choisit une amélioration.</li></ul>`},
+ {t:"Bien écrire une story",h:`<p>Le format de la <b>user story</b> : <code>En tant que [rôle], je veux [action], afin de [bénéfice].</code></p>
+ <p>Les <b>critères d'acceptation</b> disent quand c'est réussi. Format courant, Given / When / Then :</p>
+ <div class="note"><b>Given</b> une cliente connectée et un créneau libre · <b>When</b> elle valide le créneau · <b>Then</b> le rendez-vous est créé et un e-mail de confirmation part.</div>
+ <ul><li><b>Definition of Done</b> : la liste commune de ce qu'une story doit remplir pour être « terminée » (code relu, tests passés, recette validée).</li>
+ <li><b>Story points</b> : une estimation <i>relative</i> de l'effort (1, 2, 3, 5, 8…), pas des heures.</li>
+ <li><b>Vélocité</b> : la somme des points vraiment terminés sur un sprint. Sa moyenne aide à prévoir les suivants.</li></ul>`},
+ {t:"Workflow, JQL, tableaux de bord",h:`<p>Le <b>workflow</b> est la suite des statuts d'un ticket et des passages autorisés : To Do → In Progress → In Review → Done.</p>
+ <p>Le <b>JQL</b> (Jira Query Language) est un langage pour chercher des tickets. On combine avec AND / OR ; AND passe avant OR, donc on met des parenthèses quand on mélange.</p>
+ <div id="jql"></div>
+ <p>Un <b>Dashboard</b> assemble des gadgets : filtres, graphique d'avancement du sprint (burndown), vélocité. <b>Confluence</b> garde les spécifications ; une page peut afficher une liste de tickets Jira.</p>`},
+ {t:"Exemple de bout en bout : le rendez-vous en boutique",h:`<ol><li><b>Epic</b> « Prise de rendez-vous en boutique », périmètre validé avec le client.</li>
+ <li><b>Stories</b> : choisir une boutique ; choisir un créneau ; recevoir une confirmation ; côté vendeur, voir le rendez-vous dans son agenda.</li>
+ <li><b>Critère</b> de la story créneau : Given un créneau libre, When la cliente le choisit, Then il est bloqué pour les autres.</li>
+ <li><b>Planning</b> : la story est estimée à 5 points et entre dans le sprint 12.</li>
+ <li><b>Workflow</b> : To Do → In Progress (développement) → In Review (relecture) → Done.</li>
+ <li><b>Recette</b> : test sur mobile et ordinateur ; un <b>Bug</b> « double réservation » est ouvert puis corrigé dans le sprint.</li>
+ <li><b>Review</b> : la story est montrée au client et fermée ; la vélocité du sprint est mise à jour.</li></ol>`}
+ ],
+ jql:[["project = BTQ AND status = \"In Progress\"","Les tickets en cours du projet BTQ."],["assignee = currentUser() AND resolution = EMPTY ORDER BY priority DESC","Mes tickets non résolus, du plus urgent au moins urgent."],["issuetype = Bug AND created >= -7d","Les bugs créés ces 7 derniers jours."]],
+ quiz:[
+ {q:"Quel ticket regroupe plusieurs stories autour d'un même objectif ?",c:["Sub-task","Epic","Bug","Task"],b:1,e:"L'epic est le niveau au-dessus des stories."},
+ {q:"Qu'est-ce que la vélocité ?",c:["Le nombre de tickets créés","Les heures passées","La somme des story points terminés sur un sprint","Le temps de réponse au client"],b:2,e:"Elle sert à prévoir ce que l'équipe peut prendre au sprint suivant."},
+ {q:"Quelle réunion sert à choisir les stories du sprint ?",c:["Daily","Review","Rétrospective","Sprint planning"],b:3,e:"Elle a lieu au début du sprint."},
+ {q:"La différence principale entre Scrum et Kanban ?",c:["Kanban n'a pas de backlog","Scrum a des sprints de durée fixe, Kanban un flux continu","Kanban n'a pas de statuts","Scrum n'estime jamais"],b:1,e:"Kanban limite les travaux en cours au lieu de découper en sprints."},
+ {q:"Ce qu'une story doit remplir pour être terminée s'appelle :",c:["Le backlog","La Definition of Done","La rétrospective","Le burndown"],b:1,e:"Une liste de critères commune à toute l'équipe."},
+ {q:"Dans Given / When / Then, que décrit le When ?",c:["Le contexte de départ","L'action de l'utilisateur","Le résultat attendu","La priorité"],b:1,e:"Given = contexte, When = action, Then = résultat."},
+ {q:"Quelle requête JQL liste les bugs créés depuis 7 jours ?",c:["issuetype = Bug AND created >= -7d","type = bug OR -7d","bug created 7 days","status = Bug ORDER BY 7d"],b:0,e:"On combine le type et la date de création avec AND."},
+ {q:"En JQL, pourquoi des parenthèses dans « A OR B AND C » ?",c:["Ce n'est jamais utile","Parce que AND passe avant OR","Parce que les champs sont en majuscules","Pour trier le résultat"],b:1,e:"Sans parenthèses, B AND C est évalué d'abord."}],
+ vocab:[["Ticket (issue)","Une unité de travail suivie dans Jira."],["Epic","Un grand objectif qui regroupe des stories."],["User story","Un besoin : En tant que… je veux… afin de…"],["Critères d'acceptation","Conditions testables qui disent si la story est réussie."],["Backlog","La liste priorisée de tout ce qui reste à faire."],["Sprint","Une période fixe (1 à 4 semaines) avec un objectif."],["Story points","Estimation relative de l'effort, pas en heures."],["Vélocité","Les points réellement terminés par sprint."],["Definition of Done","Ce qu'une story doit remplir pour être terminée."],["Workflow","Les statuts d'un ticket et les passages permis."],["JQL","Le langage de recherche de Jira."],["Product Owner","La personne qui priorise le backlog au nom du métier."],["Scrum Master","La personne qui fait tenir la méthode et lève les blocages."],["Confluence","L'outil de documentation d'Atlassian, relié à Jira."]],
+ sources:["https://www.atlassian.com/agile/project-management/user-stories","https://www.atlassian.com/agile/scrum/sprints","https://support.atlassian.com/jira-software-cloud/docs/what-is-advanced-search-in-jira-cloud/","https://support.atlassian.com/jira/kb/jira-cloud-jql-order-of-operations/"]},
+
+{id:"omnia",nom:"OMNIA",mono:"O",couleur:"--c-omnia",resume:"Le projet de Cartier, et l'omnicanal dans le luxe : la fiche cliente unique.",
+ intro:"OMNIA est présenté comme le nouveau projet de Cartier. Rien de public ne le décrit : ce module dit ce qui est sûr, ce qu'on peut raisonnablement supposer, et les notions à maîtriser pour en parler.",
+ chapitres:[
+ {t:"Ce qu'on sait, ce qu'on suppose",h:`<div class="note prudence"><b>À savoir :</b> au 26/11/2026, aucune source publique ne décrit un projet « OMNIA » chez Cartier ou Richemont. Ce qui suit sépare le sûr et le supposé.</div>
+ <h3>Sûr (sources publiques)</h3><ul><li>Richemont, le groupe de Cartier, est client de Salesforce depuis 2019 : Service Cloud (une fiche client qui fusionne 25 sources), Marketing Cloud (dont un parcours après-vente Cartier) et une application de <b>clienteling</b> pour les boutiques (click and collect, expédition depuis la boutique).</li>
+ <li>Cartier recrute des profils omnicanal (« Omnichannel Operations Manager ») et CRM / clienteling, dont un poste Salesforce Service Cloud avec Jira.</li>
+ <li>Les vendeurs Cartier ont un outil de vente mobile (catalogue, stock, paiement sur iPhone).</li></ul>
+ <h3>Supposé, par ordre de probabilité</h3><ol><li>Le nom interne d'un programme <b>omnicanal</b> (« omni » = tous les canaux) : vue client unique, clienteling, stock et commandes unifiés, probablement bâti sur Salesforce.</li>
+ <li>Une refonte de la plateforme client existante sous un nouveau nom.</li>
+ <li>Le produit d'un éditeur tiers (gestion des commandes, caisse, clienteling) déployé chez Cartier.</li>
+ <li>Un programme plus large de refonte du système d'information.</li></ol>
+ <div class="note"><b>Bonne attitude en entretien :</b> dire ce qu'on a compris, avec humilité, puis demander le périmètre. C'est exactement ce qu'on attend d'un consultant.</div>`},
+ {t:"L'omnicanal en 10 notions",h:`<div class="tabwrap"><table>
+ <tr><td><b>Omnicanal</b></td><td>La cliente passe du site à la boutique, au téléphone ou à la messagerie comme si elle parlait à une seule maison.</td></tr>
+ <tr><td><b>Vue client unique</b></td><td>Une fiche qui réunit achats, navigation, souhaits, rendez-vous et SAV (on dit aussi « vue 360° » ou « golden record »).</td></tr>
+ <tr><td><b>Clienteling</b></td><td>Le conseiller suit ses clientes dans le temps, sur une application, et les recontacte à bon escient.</td></tr>
+ <tr><td><b>Stock unifié</b></td><td>Un seul stock visible, boutiques et site compris.</td></tr>
+ <tr><td><b>Click and collect</b></td><td>Commander en ligne, retirer en boutique.</td></tr>
+ <tr><td><b>Ship from store</b></td><td>Une boutique expédie un article au client.</td></tr>
+ <tr><td><b>Rendez-vous boutique</b></td><td>Réserver en ligne un créneau avec un conseiller.</td></tr>
+ <tr><td><b>Vente à distance</b></td><td>Le conseiller vend par visio, message ou téléphone.</td></tr>
+ <tr><td><b>Parcours client</b></td><td>Une suite de messages automatiques déclenchés par un événement (achat, anniversaire, garantie).</td></tr>
+ <tr><td><b>Consentement</b></td><td>L'accord de la cliente pour être contactée, imposé en Europe par le RGPD.</td></tr></table></div>`},
+ {t:"Le parcours de Claire, de bout en bout",h:`<p>Claire, cliente imaginaire, veut une bague Trinity. Chaque étape alimente la même fiche.</p>${maquette("omnia")}`},
+ {t:"Où se placent Salesforce, Jira et Claude",h:`<ul><li><b>Salesforce</b> porte la fiche cliente unique, le clienteling, le service client et les parcours marketing.</li>
+ <li><b>Jira</b> porte le projet : les besoins des boutiques deviennent des epics et des stories, suivies sprint après sprint.</li>
+ <li><b>Claude</b> aide le consultant : synthèse d'ateliers, premier jet de user stories, préparation de cas de test, comptes rendus.</li></ul>
+ <h3>Le rôle d'un consultant junior sur ce type de projet</h3><ol><li>Recueillir les besoins des conseillers de boutique en ateliers.</li><li>Les écrire en user stories avec des critères d'acceptation.</li><li>Suivre les tickets dans Jira et préparer les démonstrations.</li><li>Tester (la <b>recette</b>) et ouvrir des bugs clairs.</li><li>Aider à la <b>conduite du changement</b> : guides, formations, retours des boutiques.</li></ol>`},
+ {t:"Les risques d'un projet client dans le luxe",h:`<ul><li><b>Qualité des données :</b> doublons, fiches incomplètes, données de pays différents.</li>
+ <li><b>Adoption :</b> si les conseillers n'utilisent pas l'outil, la fiche reste vide. L'outil doit leur faire gagner du temps.</li>
+ <li><b>Consentement et RGPD :</b> on ne recontacte que les clientes qui l'ont accepté.</li>
+ <li><b>Cohérence entre pays et canaux :</b> même discours, même prix, même service partout.</li>
+ <li><b>Expérience client :</b> le luxe ne tolère pas une erreur visible, comme un e-mail mal personnalisé.</li></ul>`}
+ ],
+ quiz:[
+ {q:"Le clienteling, c'est :",c:["Un sondage de satisfaction","Le suivi personnalisé de la cliente par son conseiller","Une remise de fidélité","Un tarif professionnel"],b:1,e:"Il s'appuie sur la fiche et l'historique pour personnaliser la relation."},
+ {q:"À quoi sert une vue client unique ?",c:["À baisser les prix","À réunir toutes les données d'une cliente en une fiche","À fermer des boutiques","À remplacer le site"],b:1,e:"Elle évite des fiches éclatées entre les canaux."},
+ {q:"Le « ship from store » :",c:["Est un retour client","Expédie un article depuis le stock d'une boutique","Est un programme de parrainage","Est un transporteur"],b:1,e:"Il valorise le stock des boutiques pour toutes les ventes."},
+ {q:"Un parcours automatique après achat sert à :",c:["Vendre des soldes","Entretenir la relation (entretien, garantie)","Supprimer le SAV","Calculer la TVA"],b:1,e:"Il prolonge la relation après l'achat."},
+ {q:"Quel risque l'omnicanal doit-il éviter dans le luxe ?",c:["Trop de boutiques","Un discours ou un prix différent selon le canal","Trop d'images","Trop de stock"],b:1,e:"L'expérience doit être la même partout."},
+ {q:"Quel texte encadre le consentement des clientes en Europe ?",c:["Le RGPD","La PSD2","Les normes GAAP","Bâle III"],b:0,e:"Le RGPD impose un accord explicite pour la prospection."}],
+ vocab:[["Omnicanal","Un parcours continu entre site, boutique et distance."],["Vue client unique","Une seule fiche qui réunit tout ce qu'on sait de la cliente."],["Clienteling","Le suivi personnalisé de la cliente par son conseiller."],["Stock unifié","Un seul stock visible, boutiques et site compris."],["Click and collect","Commande en ligne, retrait en boutique."],["Ship from store","Une boutique expédie l'article au client."],["Parcours client","Messages automatiques déclenchés par un événement."],["RGPD","Le règlement européen sur les données personnelles."],["Recette","La phase de test qui valide ce qui a été construit."],["Conduite du changement","Aider les équipes à adopter le nouvel outil."]],
+ sources:["https://www.salesforce.com/eu/blog/richemont-maisons-delight-customers/","https://salesforce.com/eu/customer-success-stories/richemont","https://jobs.richemont.com/Cartier/job/Meyrin-Omnichannel-Operations-Manager-GE/1029634201/","https://www.nansen.com/case-studies/cartier-embraces-digital-retail-innovation-claims-first-mover-status-in-the-luxury-space"]}
+];
+const PREP={
+ pitch:["Qui je suis : formation, une expérience marquante, en deux phrases.","Pourquoi le conseil : ce qui me plaît dans le fait de traduire un besoin métier en solution.","Pourquoi ce projet : la relation client dans le luxe, et ce que j'ai appris sur l'omnicanal.","Ce que j'apporte : rigueur, écoute, aisance avec les outils (Salesforce, Jira, Claude)."],
+ questions:[
+  {g:"Salesforce",q:"Qu'est-ce qu'un CRM et à quoi sert Salesforce ?",r:"Un CRM garde tout ce que l'entreprise sait de ses clients. Salesforce est le plus répandu ; on le paramètre pour les ventes, le service client et le marketing."},
+  {g:"Salesforce",q:"Quelle différence entre un Lead et une Opportunity ?",r:"Le Lead est une piste non qualifiée. Une fois qualifié, on le convertit : compte, contact et opportunité, c'est-à-dire une vente possible avec un montant et une étape."},
+  {g:"Salesforce",q:"Comment suivriez-vous une réclamation client ?",r:"Par un Case dans Service Cloud, rattaché à la fiche de la cliente, avec un statut et une priorité, pour que toutes les boutiques voient le suivi."},
+  {g:"Salesforce",q:"Pourquoi une fiche client unique est-elle importante dans le luxe ?",r:"Pour personnaliser une relation de long terme sans redemander les informations, quel que soit le canal ou la boutique."},
+  {g:"Jira",q:"Différence entre epic, story et task ?",r:"L'epic est un grand objectif ; la story un besoin utilisateur livrable en un sprint ; la task un travail technique."},
+  {g:"Jira",q:"Qu'est-ce qu'une bonne user story ?",r:"« En tant que… je veux… afin de… », assez petite pour un sprint, avec des critères d'acceptation testables."},
+  {g:"Jira",q:"Pourquoi des story points plutôt que des heures ?",r:"L'estimation relative tient compte de la complexité et de l'incertitude ; la vélocité permet ensuite de prévoir."},
+  {g:"Jira",q:"Une story est bloquée en plein sprint : que faites-vous ?",r:"Je le dis à la daily, je le signale dans Jira (lien de blocage ou étiquette) et je remonte au Product Owner ou au Scrum Master."},
+  {g:"OMNIA",q:"C'est quoi l'omnicanal ?",r:"Un parcours client continu entre le site, la boutique et la vente à distance, avec les mêmes données et le même service."},
+  {g:"OMNIA",q:"Que savez-vous d'OMNIA ?",r:"Peu de choses publiques. Je le comprends comme un projet omnicanal autour de la donnée cliente et du stock, et je serais curieux d'en connaître le périmètre exact."},
+  {g:"OMNIA",q:"Quel rôle pour un consultant junior sur ce projet ?",r:"Recueillir les besoins des boutiques, écrire les stories, suivre les tickets, tester, et aider à l'adoption par les conseillers."},
+  {g:"OMNIA",q:"Quels risques voyez-vous sur un projet CRM luxe ?",r:"La qualité des données, l'adoption par les conseillers, le consentement RGPD, la cohérence entre pays."},
+  {g:"Claude",q:"Utilisez-vous l'IA dans votre travail ?",r:"Oui, pour les premiers jets : synthèses, comptes rendus, structuration. Je vérifie tout ce qui est factuel et je ne colle pas de données client sans cadre."},
+  {g:"Claude",q:"Comment obtenir une bonne réponse d'un assistant d'IA ?",r:"Donner un rôle, du contexte, le format et la longueur attendus, demander les sources, puis affiner en plusieurs passes."},
+  {g:"Claude",q:"Quelles limites voyez-vous à l'IA générative ?",r:"Elle peut inventer avec assurance, sa connaissance a une date limite, et la confidentialité des données client impose des règles."}],
+ aposer:["Quel est le périmètre d'OMNIA — clienteling, stock, commandes — et à quelle phase en est le projet ?","Quels pays ou boutiques sont concernés en premier, et comment mesurez-vous l'adoption par les conseillers ?","À quoi ressemble une semaine type d'un consultant junior dans l'équipe, et sur quels outils ?"],
+ plan:[["Jour 1","Claude : le module en entier, puis créer un projet « Entretien » et tester 3 prompts."],["Jour 2","Salesforce : l'écran, les objets, le pipeline. Ouvrir un compte gratuit Trailhead et faire un premier module."],["Jour 3","Jira : la hiérarchie, une story bien écrite, les rituels Scrum. Écrire 3 stories pour le rendez-vous en boutique."],["Jour 4","OMNIA : les 10 notions et le parcours de Claire. Préparer sa réponse à « que savez-vous d'OMNIA ? »."],["Jour 5","Entretien : refaire tous les quiz, répondre à voix haute aux 15 questions, préparer le pitch d'une minute."]]
+};
+/* ---------- état et synchronisation ---------- */
+const CLE="cours-entretien-etat";
+let etat={v:1,maj:0,chap:{},quiz:{},cartes:{},prep:{},route:""};
+let synchro="ok", minuteur=null;
+function lireLocal(){try{const t=localStorage.getItem(CLE);return t?JSON.parse(t):null}catch(e){return null}}
+function ecrireLocal(){try{localStorage.setItem(CLE,JSON.stringify(etat))}catch(e){}}
+function normaliser(o){return Object.assign({v:1,maj:0,chap:{},quiz:{},cartes:{},prep:{},route:""},o||{})}
+function majSync(s){synchro=s;document.querySelectorAll(".etat-sync").forEach(el=>{el.className="etat-sync "+s;el.querySelector("span").textContent=s==="ok"?"Enregistré":s==="envoi"?"Envoi…":"Hors ligne";el.title=s==="horsligne"?"Le serveur ne répond pas : la progression est gardée sur cet appareil et sera envoyée au retour du réseau.":"La progression est gardée sur le serveur : elle se retrouve sur téléphone comme sur ordinateur.";});}
+async function envoyer(){majSync("envoi");try{const r=await fetch("/api/etat",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(etat)});if(!r.ok)throw 0;majSync("ok")}catch(e){majSync("horsligne")}}
+function sauver(){etat.maj=Date.now();ecrireLocal();clearTimeout(minuteur);minuteur=setTimeout(envoyer,500);}
+async function charger(){const local=normaliser(lireLocal());let serveur=null;
+  try{const r=await fetch("/api/etat",{cache:"no-store"});if(r.ok)serveur=normaliser(await r.json())}catch(e){}
+  if(serveur&&serveur.maj>=local.maj){etat=serveur;ecrireLocal();majSync("ok")}
+  else{etat=local;if(serveur){if(local.maj>serveur.maj)envoyer()}else majSync("horsligne")}}
+document.addEventListener("visibilitychange",async()=>{if(document.visibilityState!=="visible")return;
+  try{const r=await fetch("/api/etat",{cache:"no-store"});if(!r.ok)return;const s=normaliser(await r.json());
+    if(s.maj>etat.maj){etat=s;ecrireLocal();rendre(true)}else if(etat.maj>s.maj)envoyer();majSync("ok")}catch(e){}});
+window.addEventListener("online",()=>envoyer());
+/* ---------- calculs ---------- */
+const kc=(m,i)=>`${m.id}-c${i}`, kq=(m,i)=>`${m.id}-q${i}`, kv=(m,i)=>`${m.id}-v${i}`;
+function progres(m){const tot=m.chapitres.length+m.quiz.length+m.vocab.length;
+  const f=m.chapitres.filter((_,i)=>etat.chap[kc(m,i)]).length+m.quiz.filter((q,i)=>etat.quiz[kq(m,i)]===q.b).length+m.vocab.filter((_,i)=>etat.cartes[kv(m,i)]==="ok").length;
+  return {fait:f,tot,pc:Math.round(100*f/tot)};}
+function itemsPrep(){return [...PREP.questions.map((_,i)=>"q"+i),...PREP.plan.map((_,i)=>"p"+i),"pitch",...PREP.aposer.map((_,i)=>"a"+i)];}
+function progresPrep(){const it=itemsPrep(),f=it.filter(k=>etat.prep[k]).length;return {fait:f,tot:it.length,pc:Math.round(100*f/it.length)};}
+function progresTotal(){let f=0,t=0;MODULES.forEach(m=>{const p=progres(m);f+=p.fait;t+=p.tot});const p=progresPrep();f+=p.fait;t+=p.tot;return {fait:f,tot:t,pc:Math.round(100*f/t)};}
+/* ---------- rendu ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function route(){const h=(location.hash||"#/accueil").slice(2).split("/");return {page:h[0]||"accueil",vue:h[1]||"lecons"}}
+const SYNC=`<span class="etat-sync"><i></i><span>Enregistré</span></span>`;
+function anneau(pc,col){return `<div class="anneau" style="background:conic-gradient(var(${col}) ${pc*3.6}deg,var(--soft2) 0)"><span>${pc}%</span></div>`}
+function rendreNav(r){const items=[{id:"accueil",nom:"Accueil",mono:"⌂",couleur:"--muted",pc:progresTotal().pc},...MODULES.map(m=>({id:m.id,nom:m.nom,mono:m.mono,couleur:m.couleur,pc:progres(m).pc})),{id:"entretien",nom:"Entretien",mono:"✓",couleur:"--c-prep",pc:progresPrep().pc}];
+  $("#side").innerHTML=`<div class="marque"><i><svg width="16" height="16" viewBox="0 0 32 32"><path d="M8 16.5l5 5L24 11" stroke="#fff" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></i>Bases pour l'entretien</div>`+items.map(it=>`<a class="nav ${r.page===it.id?"actif":""}" href="#/${it.id}"><span class="mono" style="background:var(${it.couleur})">${it.mono}</span><span class="lbl">${it.nom}</span><span class="pc">${it.pc}%</span></a>`).join("")+`<div class="bas">${SYNC}</div>`;
+  $("#tabbar").innerHTML=items.map(it=>`<a class="${r.page===it.id?"actif":""}" href="#/${it.id}"><span class="mono" style="background:var(${it.couleur})">${it.mono}</span>${it.nom}</a>`).join("");}
+function reprise(){for(const m of MODULES){const i=m.chapitres.findIndex((_,j)=>!etat.chap[kc(m,j)]);if(i>=0)return {href:`#/${m.id}/lecons`,ancre:`ch-${m.id}-${i}`,lib:`${m.nom} · ${m.chapitres[i].t}`}}
+  for(const m of MODULES){if(m.quiz.some((q,i)=>etat.quiz[kq(m,i)]===undefined))return {href:`#/${m.id}/quiz`,lib:`Quiz ${m.nom}`}}
+  return {href:"#/entretien",lib:"Préparer l'entretien"};}
+function pageAccueil(){const t=progresTotal(),rp=reprise();
+  return `<div class="hero"><div class="sur" style="color:var(--c-omnia)">Préparation au 2ᵉ entretien</div><h1>Les bases solides : Claude, Salesforce, Jira et OMNIA</h1>
+  <p class="intro">Un cours court et concret pour comprendre à quoi servent ces outils, à quoi ils ressemblent, et comment en parler en entretien.</p>
+  <div class="barre-l"><span>Progression générale</span><span>${t.fait} / ${t.tot}</span></div><div class="barre" style="--acc:var(--c-omnia)"><i style="width:${t.pc}%"></i></div>
+  <p style="margin-top:22px;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><a class="btn" style="background:var(--c-omnia)" href="${rp.href}" data-ancre="${rp.ancre||""}">${t.fait?"Reprendre":"Commencer"} →</a><span style="font-size:14px;color:var(--muted)">${esc(rp.lib)}</span></p></div>
+  <div class="mods">${MODULES.map(m=>{const p=progres(m);return `<a class="mod" href="#/${m.id}"><div class="haut"><span class="mono" style="background:var(${m.couleur})">${m.mono}</span>${anneau(p.pc,m.couleur)}</div><h3>${m.nom}</h3><p>${m.resume}</p></a>`}).join("")}
+  <a class="mod" href="#/entretien"><div class="haut"><span class="mono" style="background:var(--c-prep)">✓</span>${anneau(progresPrep().pc,"--c-prep")}</div><h3>Préparer l'entretien</h3><p>Le pitch, 15 questions probables, 3 questions à poser, un plan sur 5 jours.</p></a></div>
+  <div class="carte"><h2>Comment ça marche</h2><div class="etapes3"><div><b>1. Lire et toucher</b>Chaque leçon montre l'écran de l'outil : touchez les numéros pour voir à quoi sert chaque zone.</div><div><b>2. Cocher</b>« J'ai compris » à la fin d'une leçon, puis le quiz et les cartes de vocabulaire.</div><div><b>3. Revenir</b>Tout est gardé sur le serveur : on reprend où on s'était arrêté, sur téléphone ou ordinateur.</div></div>
+  <p style="margin:14px 0 0">${SYNC}</p></div>
+  <p class="pied">Contenu préparé le 26/11/2026 à partir de la documentation publique des éditeurs (sources en bas de chaque module). Aucun logo ni écran officiel : les écrans sont des maquettes fidèles à la disposition réelle. · <button data-act="effacer">Tout remettre à zéro</button></p>`;}
+function pageModule(m,vue){const p=progres(m);
+  let corps="";
+  if(vue==="lecons")corps=m.chapitres.map((c,i)=>{const ok=!!etat.chap[kc(m,i)];return `<section class="carte" id="ch-${m.id}-${i}"><div class="chap-tete"><span class="chap-num">${String(i+1).padStart(2,"0")}</span><h2>${c.t}</h2></div>${c.h}<button class="compris ${ok?"oui":""}" data-act="compris" data-k="${kc(m,i)}"><span class="box"></span>${ok?"Compris":"J'ai compris"}</button></section>`}).join("")
+   +`<div class="carte sources"><b>Sources</b><br>${m.sources.map(s=>`<a href="${s}" target="_blank" rel="noopener">${s}</a>`).join("<br>")}</div>`;
+  if(vue==="quiz"){const rep=m.quiz.filter((_,i)=>etat.quiz[kq(m,i)]!==undefined).length,bons=m.quiz.filter((q,i)=>etat.quiz[kq(m,i)]===q.b).length;
+   corps=`<div class="carte score"><div><b>${bons} bonne${bons>1?"s":""} réponse${bons>1?"s":""}</b> sur ${m.quiz.length} · ${rep} répondue${rep>1?"s":""}</div><button class="btn sec petit" data-act="quiz-raz" data-m="${m.id}">Recommencer</button></div>`
+   +m.quiz.map((q,i)=>{const r=etat.quiz[kq(m,i)],fait=r!==undefined;return `<div class="carte q"><h3>${i+1}. ${q.q}</h3><div class="choix">${q.c.map((c,j)=>`<button data-act="choix" data-k="${kq(m,i)}" data-i="${j}" ${fait?"disabled":""} class="${fait&&j===q.b?"bon":fait&&j===r?"faux":""}"><span class="l">${"ABCD"[j]}</span><span>${c}</span></button>`).join("")}</div>${fait?`<div class="expl"><b class="${r===q.b?"ok":"ko"}">${r===q.b?"Bonne réponse.":"Pas tout à fait."}</b> ${q.e}</div>`:""}</div>`}).join("");}
+  if(vue==="cartes"){const f=window.__filtre||"toutes";const sues=m.vocab.filter((_,i)=>etat.cartes[kv(m,i)]==="ok").length,arev=m.vocab.filter((_,i)=>etat.cartes[kv(m,i)]==="revoir").length;
+   corps=`<div class="filtres">${[["toutes",`Toutes (${m.vocab.length})`],["revoir",`À revoir (${arev})`],["neuves",`Pas vues (${m.vocab.length-sues-arev})`],["ok",`Sues (${sues})`]].map(([k,l])=>`<button class="${f===k?"actif":""}" data-act="filtre" data-f="${k}">${l}</button>`).join("")}</div><div class="grille">`
+   +m.vocab.map((v,i)=>{const s=etat.cartes[kv(m,i)];if(f==="revoir"&&s!=="revoir"||f==="ok"&&s!=="ok"||f==="neuves"&&s)return "";
+     return `<div class="vc"><div class="vc-in" data-act="tourner"><div class="vc-f">${s?`<span class="pastille ${s==="ok"?"ok":"rv"}">${s==="ok"?"Je sais":"À revoir"}</span>`:""}<div class="vc-terme">${v[0]}</div><div class="vc-aide">Touchez pour voir la définition</div></div><div class="vc-f dos"><div class="vc-def">${v[1]}</div><div class="vc-bt"><button class="rv ${s==="revoir"?"on":""}" data-act="carte" data-k="${kv(m,i)}" data-v="revoir">À revoir</button><button class="ok ${s==="ok"?"on":""}" data-act="carte" data-k="${kv(m,i)}" data-v="ok">Je sais</button></div></div></div></div>`}).join("")+`</div>`;}
+  return `<div class="mod-tete"><div class="sur">Module · ${m.nom}</div><h1>${m.nom}</h1><p class="intro">${m.intro}</p><div class="barre-l"><span>Progression du module</span><span>${p.fait} / ${p.tot}</span></div><div class="barre"><i style="width:${p.pc}%"></i></div></div>
+  <nav class="seg">${[["lecons","Leçons"],["quiz","Quiz"],["cartes","Cartes"]].map(([k,l])=>`<a class="${vue===k?"actif":""}" href="#/${m.id}/${k}">${l}</a>`).join("")}</nav>${corps}`;}
+function pageEntretien(){const p=progresPrep(),coche=(k)=>`<button class="coche ${etat.prep[k]?"oui":""}" data-act="prep" data-k="${k}" aria-label="Cocher"></button>`;
+  const groupes=["Salesforce","Jira","OMNIA","Claude"];
+  return `<div class="mod-tete"><div class="sur">Le jour J</div><h1>Préparer l'entretien</h1><p class="intro">Ce qu'on vous demandera probablement, et des réponses courtes à redire avec vos mots. Cochez ce que vous savez dire sans regarder.</p><div class="barre-l"><span>Prêt à</span><span>${p.fait} / ${p.tot}</span></div><div class="barre"><i style="width:${p.pc}%"></i></div></div>
+  <section class="carte"><h2>Le pitch d'une minute</h2><p>Quatre phrases, dans cet ordre :</p><ol>${PREP.pitch.map(x=>`<li>${x}</li>`).join("")}</ol><div class="qr-tete" style="margin-top:10px">${coche("pitch")}<div class="txt" style="font-weight:500">Je sais dire mon pitch en une minute, à voix haute.</div></div></section>
+  ${groupes.map(g=>`<section class="carte"><h2>Questions probables · ${g}</h2>${PREP.questions.map((q,i)=>q.g!==g?"":`<div class="qr"><div class="qr-tete">${coche("q"+i)}<div class="txt">${q.q}</div></div><button class="lien-btn" data-act="reveler">Voir une réponse courte</button><div class="rep" hidden>${q.r}</div></div>`).join("")}</section>`).join("")}
+  <section class="carte"><h2>3 questions à poser au recruteur</h2>${PREP.aposer.map((q,i)=>`<div class="qr"><div class="qr-tete">${coche("a"+i)}<div class="txt" style="font-weight:500">${q}</div></div></div>`).join("")}</section>
+  <section class="carte"><h2>Le plan sur 5 jours</h2>${PREP.plan.map(([j,t],i)=>`<div class="qr"><div class="qr-tete">${coche("p"+i)}<div class="txt"><span style="color:var(--acc)">${j}</span> · <span style="font-weight:400">${t}</span></div></div></div>`).join("")}</section>`;}
+function rendre(garderScroll){const r=route(),y=window.scrollY;const m=MODULES.find(x=>x.id===r.page);
+  const main=$("#main");main.style.setProperty("--acc",`var(${m?m.couleur:r.page==="entretien"?"--c-prep":"--c-omnia"})`);
+  main.innerHTML=m?pageModule(m,r.vue):r.page==="entretien"?pageEntretien():pageAccueil();
+  if(m&&r.vue==="lecons"){const pz=$("#prompts");if(pz)pz.innerHTML=m.prompts.map(p=>`<div class="prompt"><div>« ${esc(p)} »</div><button class="btn sec petit" data-act="copier" data-t="${esc(p)}">Copier</button></div>`).join("");
+    const jq=$("#jql");if(jq)jq.innerHTML=m.jql.map(([q,d])=>`<div class="prompt"><div><code>${esc(q)}</code><br><span style="font-size:14px;color:var(--muted)">${d}</span></div><button class="btn sec petit" data-act="copier" data-t="${esc(q)}">Copier</button></div>`).join("");}
+  rendreNav(r);majSync(synchro);
+  if(garderScroll)window.scrollTo(0,y);
+  const nouv=r.page+"/"+r.vue;if(etat.route!==nouv){etat.route=nouv;ecrireLocal()}}
+/* ---------- interactions ---------- */
+function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("vu");clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("vu"),1800)}
+document.addEventListener("click",e=>{const a=e.target.closest("[data-act]");
+  const lienAncre=e.target.closest("a[data-ancre]");if(lienAncre&&lienAncre.dataset.ancre){sessionStorage.setItem("ancre",lienAncre.dataset.ancre)}
+  if(!a)return;const act=a.dataset.act,k=a.dataset.k;
+  if(act==="compris"){etat.chap[k]=!etat.chap[k];if(!etat.chap[k])delete etat.chap[k];sauver();rendre(true);if(etat.chap[k])toast("Leçon cochée")}
+  else if(act==="choix"){if(etat.quiz[k]!==undefined)return;etat.quiz[k]=Number(a.dataset.i);sauver();rendre(true)}
+  else if(act==="quiz-raz"){const m=MODULES.find(x=>x.id===a.dataset.m);m.quiz.forEach((_,i)=>delete etat.quiz[kq(m,i)]);sauver();rendre();window.scrollTo(0,0)}
+  else if(act==="tourner"){if(e.target.closest(".vc-bt"))return;a.closest(".vc").classList.toggle("tourne")}
+  else if(act==="carte"){e.stopPropagation();etat.cartes[k]=etat.cartes[k]===a.dataset.v?undefined:a.dataset.v;if(!etat.cartes[k])delete etat.cartes[k];sauver();rendre(true)}
+  else if(act==="filtre"){window.__filtre=a.dataset.f;rendre(true)}
+  else if(act==="prep"){etat.prep[k]=!etat.prep[k];if(!etat.prep[k])delete etat.prep[k];sauver();rendre(true)}
+  else if(act==="reveler"){const rep=a.nextElementSibling;rep.hidden=!rep.hidden;a.textContent=rep.hidden?"Voir une réponse courte":"Masquer la réponse"}
+  else if(act==="copier"){const t=a.dataset.t;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast("Copié")).catch(()=>{const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("Copié")}catch(_){}ta.remove()})}
+  else if(act==="point"){const id=a.dataset.mq,n=Number(a.dataset.n),p=MQ[id].points.find(x=>x.n===n),fig=a.closest(".mq");
+    fig.querySelectorAll("[data-act=point]").forEach(el=>el.classList.toggle("actif",Number(el.dataset.n)===n));
+    fig.querySelector(".mq-info").innerHTML=`<b>${n}. ${p.t}</b> — ${p.d}`;}
+  else if(act==="effacer"){if(confirm("Effacer toute la progression (leçons, quiz, cartes, entretien) ? Une copie reste sur le serveur.")){etat={v:1,maj:0,chap:{},quiz:{},cartes:{},prep:{},route:""};sauver();rendre()}}
+});
+document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList&&e.target.classList.contains("mk")){e.preventDefault();e.target.dispatchEvent(new MouseEvent("click",{bubbles:true}))}});
+window.addEventListener("hashchange",()=>{window.__filtre="toutes";rendre();const an=sessionStorage.getItem("ancre");sessionStorage.removeItem("ancre");
+  if(an){const el=document.getElementById(an);if(el){el.scrollIntoView({behavior:"smooth",block:"start"});return}}window.scrollTo(0,0)});
+(async()=>{rendre();await charger();if(!location.hash&&etat.route&&etat.route!=="accueil/lecons"){/* on reste sur l'accueil : le bouton Reprendre y mène */}rendre();})();
+</script>
+</body>
+</html>
