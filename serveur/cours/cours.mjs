@@ -31,7 +31,7 @@ function ecrireEtat(texte) {
   fs.renameSync(tmp, FICHIER);
 }
 
-const TYPES = { '.html': 'text/html; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.ico': 'image/x-icon' };
 const ENTETES = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer' };
 
 function repondre(res, code, corps, type = 'application/json; charset=utf-8') {
@@ -67,7 +67,7 @@ const serveur = http.createServer((req, res) => {
   if (url.pathname === '/sante') return repondre(res, 200, '{"ok":true}');
   if (req.method !== 'GET' && req.method !== 'HEAD') return repondre(res, 405, '{"erreur":"methode"}');
   const nom = url.pathname === '/' ? 'index.html' : path.basename(url.pathname);
-  const cible = path.join(ICI, 'public', nom);
+  const cible = url.pathname.startsWith('/img/') ? path.join(ICI, 'public', 'img', nom) : path.join(ICI, 'public', nom);
   fs.readFile(cible, (err, contenu) => {
     if (err) return repondre(res, 404, 'Page introuvable', 'text/plain; charset=utf-8');
     res.writeHead(200, { ...ENTETES, 'Content-Type': TYPES[path.extname(nom)] || 'application/octet-stream', 'Cache-Control': 'no-cache' });

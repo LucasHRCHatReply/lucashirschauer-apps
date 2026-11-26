@@ -95,6 +95,10 @@ code,.code{font:14px/1.5 ui-monospace,"SF Mono",Menlo,monospace;background:var(-
 .seg a.actif{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.08)}
 /* maquettes */
 .mq{margin:18px 0 6px}
+.capture{margin:18px 0 8px}
+.capture>a{display:block;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#fff}
+.capture img{display:block;width:100%;height:auto}
+.capture figcaption{font-size:.82rem;color:var(--muted,#666);margin-top:6px;line-height:1.4}
 .mq-svg{border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--bg)}
 .mq-svg svg{display:block;width:100%;height:auto}
 .mk{cursor:pointer}
@@ -332,6 +336,13 @@ MQ.omnia={
   {n:6,x:44,y:382,t:"Après l'achat",d:"Trois semaines plus tard, un parcours automatique envoie des conseils d'entretien, puis une offre d'extension de garantie."},
   {n:7,x:470,y:180,t:"Au centre",d:"À chaque étape, tout se rattache à la même fiche : c'est la vue client unique, le cœur d'un projet omnicanal."}]
 };
+const CAP={
+ claude:{f:"claude-chat.jpg",l:"Le vrai écran de claude.ai : un projet à gauche, la conversation au centre, un Artifact (graphique produit par Claude) à droite.",s:"Anthropic, annonce des Projects",u:"https://www.anthropic.com/news/projects"},
+ sf:{f:"sf-path.jpg",l:"Une vraie fiche Salesforce Lightning (ici une piste, « Lead ») : en haut les champs clés, au milieu la barre Path qui montre l'étape en cours, en dessous les conseils pour réussir l'étape.",s:"Salesforce Trailhead",u:"https://trailhead.salesforce.com/content/learn/modules/leads_opportunities_lightning_experience/visualize-success-with-path-and-kanban"},
+ sfk:{f:"sf-pipeline.jpg",l:"La vue Kanban des opportunités : une colonne par étape de vente (Discovery, Proposal/Quote, Negotiation, Closed Won), le montant total en vert, une carte par affaire.",s:"Salesforce Trailhead",u:"https://trailhead.salesforce.com/content/learn/modules/leads_opportunities_lightning_experience/visualize-success-with-path-and-kanban"},
+ jira:{f:"jira-board.jpg",l:"Un vrai Board Jira en sprint : colonnes To Do, In Progress, In Review, Done, une carte par ticket (NUC-205…), le bouton « Complete sprint » en haut.",s:"Atlassian, Scrum boards",u:"https://www.atlassian.com/software/jira/features/scrum-boards"},
+ ticket:{f:"jira-issue.jpg",l:"Un vrai ticket Jira ouvert à droite (ATMT-34) : titre, statut In Progress, description, sous-tickets (Child issues) et tickets liés.",s:"Atlassian, tutoriel Epics",u:"https://www.atlassian.com/agile/tutorials/epics"}};
+function capture(id){const c=CAP[id];return `<figure class="capture"><a href="img/${c.f}" target="_blank" rel="noopener"><img src="img/${c.f}" loading="lazy" alt="${c.l.replace(/"/g,"&quot;")}"></a><figcaption>${c.l} Capture : <a href="${c.u}" target="_blank" rel="noopener">${c.s}</a>.</figcaption></figure>`}
 function maquette(id){const m=MQ[id];
   return `<figure class="mq" data-mq="${id}"><div class="mq-svg"><svg viewBox="0 0 800 480" role="img" aria-label="Maquette de l'interface">${m.svg()}${m.points.map(p=>`<g class="mk" data-act="point" data-mq="${id}" data-n="${p.n}" tabindex="0" role="button" aria-label="${p.t}"><circle cx="${p.x}" cy="${p.y}" r="17"/><text x="${p.x}" y="${p.y}">${p.n}</text></g>`).join("")}</svg></div>
   <div class="mq-info" id="info-${id}">Touchez un numéro pour voir à quoi sert la zone.</div>
@@ -365,7 +376,7 @@ const MODULES=[
  {t:"C'est quoi, Claude ?",h:`<p>Claude est un <b>assistant d'intelligence artificielle</b> conçu par l'entreprise Anthropic. On lui écrit en langage courant ; il répond, rédige, résume, analyse un document ou un tableau, et peut écrire du code.</p>
  <p>Il existe dans un navigateur (<code>claude.ai</code>), en application pour Mac et Windows, et sur téléphone. Il lit les fichiers qu'on lui donne et, selon l'offre, cherche sur le web ou se connecte à des outils comme Google Drive.</p>
  <div class="note"><b>Image à retenir :</b> un collègue très rapide qui a énormément lu, mais qui peut se tromper avec assurance. On lui confie le premier jet ; on garde la vérification.</div>${FIG.claude_flux()}`},
- {t:"L'interface, zone par zone",h:`<p>Voici à quoi ressemble l'écran de claude.ai. Les libellés sont en anglais dans l'outil.</p>${maquette("claude")}`},
+ {t:"L'interface, zone par zone",h:`<p>Voici à quoi ressemble l'écran de claude.ai. Les libellés sont en anglais dans l'outil.</p>${capture("claude")}<p>La même disposition, zone par zone :</p>${maquette("claude")}`},
  {t:"Les modèles : lequel choisir ?",h:`<p>Le <b>modèle</b> est le « cerveau » qui répond. On le choisit dans le sélecteur sous la zone de saisie.</p>
  <div class="tabwrap"><table><tr><th>Modèle</th><th>Point fort</th><th>Pour quoi faire</th></tr>
  <tr><td><b>Opus</b></td><td>Le plus puissant, plus lent</td><td>Analyse complexe, raisonnement long, document important</td></tr>
@@ -426,7 +437,7 @@ const MODULES=[
  <tr><td><b>Data 360</b> (ex Data Cloud)</td><td>Réunir les données de toutes les sources</td><td>La fiche client unique</td></tr>
  <tr><td><b>Agentforce</b></td><td>Des agents d'IA dans Salesforce</td><td>Aide aux conseillers, réponses aux clients</td></tr></table></div>
  <div class="note"><b>Ce qui est public :</b> Richemont utilise Service Cloud (une fiche client qui fusionne 25 sources de données), Marketing Cloud (dont un parcours après-vente Cartier) et une application de clienteling pour les boutiques.</div>`},
- {t:"L'écran Lightning, zone par zone",h:`<p><b>Lightning</b> est le nom de l'interface actuelle de Salesforce. Voici la fiche d'une opportunité.</p>${maquette("sf")}`},
+ {t:"L'écran Lightning, zone par zone",h:`<p><b>Lightning</b> est le nom de l'interface actuelle de Salesforce. Voici la fiche d'une opportunité.</p>${capture("sf")}${capture("sfk")}<p>La même fiche, cette fois sur une opportunité, expliquée zone par zone :</p>${maquette("sf")}`},
  {t:"Les objets : piste, compte, contact, opportunité",h:`<p>Salesforce range les données dans des <b>objets</b> (des sortes de tableaux). Une ligne d'un objet s'appelle un <b>enregistrement</b>.</p>
  <ul><li><b>Lead</b> (piste) : une personne intéressée mais pas encore qualifiée. Ex. : Mme Dupont remplit le formulaire du site.</li>
  <li><b>Account</b> (compte) : le client. <b>Contact</b> : la personne. <b>Opportunity</b> : une vente possible, avec un montant et une date.</li>
@@ -467,13 +478,13 @@ const MODULES=[
  {t:"C'est quoi, Jira ?",h:`<p><b>Jira</b> sert à suivre le travail d'une équipe. On découpe un besoin en <b>tickets</b> (issues), on les répartit, on les fait avancer de « À faire » à « Terminé ».</p>
  <p>Dans une équipe <b>agile</b>, il porte le <b>backlog</b> (la liste de tout ce qui reste à faire) et le tableau du <b>sprint</b> en cours. Il va souvent avec <b>Confluence</b>, l'outil de documentation du même éditeur.</p>
  <div class="note"><b>Exemple fil rouge :</b> « la cliente doit pouvoir prendre rendez-vous en boutique depuis le site ». On va le découper en tickets.</div>`},
- {t:"Le tableau du sprint, zone par zone",h:`<p>L'écran le plus utilisé : le <b>Board</b> d'un projet. Libellés en anglais, comme dans l'outil.</p>${maquette("jira")}`},
+ {t:"Le tableau du sprint, zone par zone",h:`<p>L'écran le plus utilisé : le <b>Board</b> d'un projet. Libellés en anglais, comme dans l'outil.</p>${capture("jira")}<p>La même disposition, zone par zone :</p>${maquette("jira")}`},
  {t:"La hiérarchie des tickets",h:`${FIG.hierarchie()}<ul><li><b>Epic</b> : un grand objectif qui regroupe plusieurs stories. « Prise de rendez-vous en boutique ».</li>
  <li><b>Story</b> : un besoin vu par l'utilisateur, livrable en un sprint. « En tant que cliente, je choisis un créneau. »</li>
  <li><b>Task</b> : un travail technique sans valeur directe pour l'utilisateur. « Configurer l'agenda des boutiques. »</li>
  <li><b>Bug</b> : un défaut constaté. « Le créneau de 14 h apparaît deux fois sur mobile. »</li>
  <li><b>Sub-task</b> : une étape d'une story ou d'une tâche. « Écrire les tests de l'écran. »</li></ul>`},
- {t:"Un ticket ouvert, zone par zone",h:`<p>Quand on clique sur une carte, le ticket s'ouvre. C'est là que le consultant écrit le besoin.</p>${maquette("ticket")}`},
+ {t:"Un ticket ouvert, zone par zone",h:`<p>Quand on clique sur une carte, le ticket s'ouvre. C'est là que le consultant écrit le besoin.</p>${capture("ticket")}<p>La même disposition, zone par zone :</p>${maquette("ticket")}`},
  {t:"Scrum, Kanban et les rituels",h:`<div class="tabwrap"><table><tr><th></th><th>Scrum</th><th>Kanban</th></tr>
  <tr><td><b>Rythme</b></td><td>Des sprints de durée fixe (1 à 4 semaines)</td><td>Un flux continu</td></tr>
  <tr><td><b>Engagement</b></td><td>Un périmètre choisi au début du sprint</td><td>Une limite de travaux en cours (WIP)</td></tr>
@@ -537,7 +548,7 @@ const MODULES=[
  <tr><td><b>Vente à distance</b></td><td>Le conseiller vend par visio, message ou téléphone.</td></tr>
  <tr><td><b>Parcours client</b></td><td>Une suite de messages automatiques déclenchés par un événement (achat, anniversaire, garantie).</td></tr>
  <tr><td><b>Consentement</b></td><td>L'accord de la cliente pour être contactée, imposé en Europe par le RGPD.</td></tr></table></div>`},
- {t:"Le parcours de Claire, de bout en bout",h:`<p>Claire, cliente imaginaire, veut une bague Trinity. Chaque étape alimente la même fiche.</p>${maquette("omnia")}`},
+ {t:"Le parcours de Claire, de bout en bout",h:`<p>Claire, cliente imaginaire, veut une bague Trinity. Chaque étape alimente la même fiche.</p><p class="capture"><small>OMNIA n'a aucun écran public : ce qui suit est une illustration, pas une capture.</small></p>${maquette("omnia")}`},
  {t:"Où se placent Salesforce, Jira et Claude",h:`<ul><li><b>Salesforce</b> porte la fiche cliente unique, le clienteling, le service client et les parcours marketing.</li>
  <li><b>Jira</b> porte le projet : les besoins des boutiques deviennent des epics et des stories, suivies sprint après sprint.</li>
  <li><b>Claude</b> aide le consultant : synthèse d'ateliers, premier jet de user stories, préparation de cas de test, comptes rendus.</li></ul>
@@ -626,7 +637,7 @@ function pageAccueil(){const t=progresTotal(),rp=reprise();
   <a class="mod" href="#/entretien"><div class="haut"><span class="mono" style="background:var(--c-prep)">✓</span>${anneau(progresPrep().pc,"--c-prep")}</div><h3>Préparer l'entretien</h3><p>Le pitch, 15 questions probables, 3 questions à poser, un plan sur 5 jours.</p></a></div>
   <div class="carte"><h2>Comment ça marche</h2><div class="etapes3"><div><b>1. Lire et toucher</b>Chaque leçon montre l'écran de l'outil : touchez les numéros pour voir à quoi sert chaque zone.</div><div><b>2. Cocher</b>« J'ai compris » à la fin d'une leçon, puis le quiz et les cartes de vocabulaire.</div><div><b>3. Revenir</b>Tout est gardé sur le serveur : on reprend où on s'était arrêté, sur téléphone ou ordinateur.</div></div>
   <p style="margin:14px 0 0">${SYNC}</p></div>
-  <p class="pied">Contenu préparé le 26/11/2026 à partir de la documentation publique des éditeurs (sources en bas de chaque module). Aucun logo ni écran officiel : les écrans sont des maquettes fidèles à la disposition réelle. · <button data-act="effacer">Tout remettre à zéro</button></p>`;}
+  <p class="pied">Contenu préparé le 26/11/2026 à partir de la documentation publique des éditeurs (sources en bas de chaque module). Les captures de Claude, Salesforce et Jira sont celles publiées par Anthropic, Salesforce et Atlassian (source sous chaque image). OMNIA n'a aucun écran public : son écran est une illustration. · <button data-act="effacer">Tout remettre à zéro</button></p>`;}
 function pageModule(m,vue){const p=progres(m);
   let corps="";
   if(vue==="lecons")corps=m.chapitres.map((c,i)=>{const ok=!!etat.chap[kc(m,i)];return `<section class="carte" id="ch-${m.id}-${i}"><div class="chap-tete"><span class="chap-num">${String(i+1).padStart(2,"0")}</span><h2>${c.t}</h2></div>${c.h}<button class="compris ${ok?"oui":""}" data-act="compris" data-k="${kc(m,i)}"><span class="box"></span>${ok?"Compris":"J'ai compris"}</button></section>`}).join("")
