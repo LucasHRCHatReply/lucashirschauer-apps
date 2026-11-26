@@ -237,7 +237,7 @@
         "macOS 26 ou plus",
         "Aucun compte, aucune télémétrie"
       ],
-      "description": "Veillon surveille le Mac depuis la barre des menus (processeur, mémoire, disque, réseau, batterie) et nettoie ce qui encombre. Version 0.1.0.",
+      "description": "Veillon surveille le Mac depuis la barre des menus (processeur, mémoire, disque, réseau, batterie) et nettoie ce qui encombre.",
       "source_page": "~/Vigie/site",
       "build_page": "python3 build.py",
       "page_construite": "~/Downloads/Veillon.html",
