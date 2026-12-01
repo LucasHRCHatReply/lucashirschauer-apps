@@ -583,6 +583,25 @@
       "depot": "LucasHRCHatReply/mymeetcomp-releases",
       "zip": "MyMeetComp.zip",
       "version": "1.0.0"
+    },
+    {
+      "id": "sillage",
+      "nom": "Sillage",
+      "phrase": "Votre journée se range toute seule, sur votre Mac.",
+      "famille": "bureau",
+      "couleur": "#5E6673",
+      "icone": "assets/sillage-icon.png?v=20261201",
+      "captures": [],
+      "page": "sillage/",
+      "developpement": true,
+      "requis": [
+        "Mac à puce Apple",
+        "macOS 26 ou plus",
+        "Autorisations demandées une à une, chacune facultative",
+        "Aucun compte, aucune télémétrie, aucun mot de passe administrateur"
+      ],
+      "description": "Sillage capte la journée en local : temps passé par app, réunions transcrites sur le Mac, agenda. Le soir, il écrit un récap lisible et efface le brut sous 48 h.",
+      "bande": []
     }
   ]
 }

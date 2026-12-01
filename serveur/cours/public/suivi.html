@@ -123,7 +123,7 @@ function rendu(d) {
 
   h += `<div class="carte danger" style="margin-top:32px"><h2>Tout supprimer</h2>`;
   if (d.suppressionLancee) h += `<p>La suppression est lancée : le site va disparaître dans quelques secondes.</p>`;
-  else h += `<p class="muted">Arrête le serveur, retire le site et son certificat, efface la progression et les journaux du cours. Une copie de la progression et des visites est gardée sur le serveur, et le code reste archivé dans <a href="https://github.com/LucasHRCHatReply/cours-entretien-jeanne">le dépôt privé cours-entretien-jeanne</a>. Irréversible pour le site en ligne.</p>
+  else h += `<p class="muted">Arrête le serveur, retire le site et son certificat, efface la progression et les journaux du cours. Une copie de la progression et des visites est gardée sur le serveur, et le code reste archivé dans le dépôt privé cours-entretien-jeanne. Irréversible pour le site en ligne.</p>
     <label class="muted" for="conf">Tape SUPPRIMER pour confirmer</label>
     <div class="ligne"><input id="conf" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="supp" disabled>Tout supprimer</button></div>
     <p id="msg" class="muted"></p>`;
