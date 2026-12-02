@@ -57,7 +57,7 @@
       "page": "jauge/",
       "depot": "LucasHRCHatReply/jauge-releases",
       "zip": "Jauge.zip",
-      "version": "1.10.0",
+      "version": "1.10.2",
       "source_page": "~/Jauge/site",
       "requis": [
         "MacBook à puce Apple (M1 ou plus récent)",
@@ -79,7 +79,7 @@
     },
     {
       "id": "penombre",
-      "nom": "Penombre",
+      "nom": "Pénombre",
       "phrase": "Une fenêtre dans la lumière, le reste dans l’ombre.",
       "famille": "bureau",
       "couleur": "#6E56F0",
@@ -87,15 +87,15 @@
       "captures": [
         {
           "src": "penombre/captures/fenetre.jpg",
-          "alt": "Penombre : la fenêtre active éclairée, les autres sous le voile"
+          "alt": "Pénombre : la fenêtre active éclairée, les autres sous le voile"
         },
         {
           "src": "penombre/captures/concentration.jpg",
-          "alt": "Penombre en séance de concentration, voile renforcé"
+          "alt": "Pénombre en séance de concentration, voile renforcé"
         },
         {
           "src": "penombre/captures/pause.jpg",
-          "alt": "Penombre en pause : aucun voile"
+          "alt": "Pénombre en pause : aucun voile"
         }
       ],
       "page": "penombre/",
@@ -112,7 +112,7 @@
       "build_page": "python3 build.py",
       "page_construite": "~/Downloads/Penombre.html",
       "dmg": "Penombre.dmg",
-      "description": "Penombre assombrit tout l'écran, sauf la fenêtre sur laquelle vous travaillez. Le reste s'efface dans un voile réglable : vous restez concentré sur une seule chose.",
+      "description": "Pénombre assombrit tout l'écran, sauf la fenêtre sur laquelle vous travaillez. Le reste s'efface dans un voile réglable : vous restez concentré sur une seule chose.",
       "bande": []
     },
     {
@@ -139,7 +139,7 @@
       "page": "filoir/",
       "depot": "LucasHRCHatReply/filoir-releases",
       "zip": "Filoir.zip",
-      "version": "1.6.0",
+      "version": "1.7.0",
       "source_page": "~/Tiroir/site",
       "build_page": "python3 build.py",
       "page_construite": "~/Downloads/Filoir.html",
@@ -379,7 +379,7 @@
       "depot": "LucasHRCHatReply/releve-releases",
       "zip": "Releve.zip",
       "dmg": "Releve.dmg",
-      "version": "0.4.0",
+      "version": "0.5.1",
       "source_page": "~/Releve/site",
       "bande": [
         {

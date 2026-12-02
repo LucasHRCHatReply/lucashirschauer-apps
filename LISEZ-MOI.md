@@ -2,7 +2,7 @@
 
 Site statique construit par **Astro 5** (TypeScript, Node 22) : l'accueil, les pages d'apps, et des **outils gratuits** pour le référencement
 (`src/outils/`, voir `src/outils/LISEZ-MOI.md`). Le VPS construit et sert `dist/` ; adresse : https://app.lucashirschauer.fr (depuis le 19/11/2026 ;
-l'ancienne https://apps.srv875929.hstgr.cloud répond toujours). Les pages d'apps, `assets/` et `apps.json` vivent dans `public/` et sont servis tels quels.
+l'ancienne adresse apps.srv875929.hstgr.cloud ne répond plus depuis le 02/12 ; depuis la bascule, la vitrine de constellation-payload sert la production et ne relaie que `outils`, `_astro`, `assets` : voir `deploiement/LISEZ-MOI.md`, diagnostic du 02/12). Les pages d'apps, `assets/` et `apps.json` vivent dans `public/` et sont servis tels quels.
 
 ```
 npm ci            # une fois

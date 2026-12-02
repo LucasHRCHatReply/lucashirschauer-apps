@@ -111,6 +111,42 @@ location ~ ^/(outils/vocal-en-texte|en/tools/voice-note-to-text)/ { add_header C
 et, dans `location /_astro/` **et** `location /outils-assets/`, `add_header Cross-Origin-Embedder-Policy require-corp always; add_header Cross-Origin-Resource-Policy same-origin always;` (les workers de la page vocal doivent porter COEP ; sans lui sur `/outils-assets/`, Chromium bloque le worker : `ERR_BLOCKED_BY_RESPONSE`, vu le 21/10).
 COOP/COEP isolent la page vocal (`crossOriginIsolated`) : onnxruntime peut alors calculer sur plusieurs fils. Le motif de `location` n'a pas de `$` final : `try_files` redirige en interne vers `index.html`, qui doit rester dans le bloc.
 
+## Diagnostic du 02/12/2026 : `/apps.json` répond 404 en ligne
+
+**Cause.** `app.lucashirschauer.fr` n'est plus servi par ce dépôt (nginx sur `dist/`) mais par la vitrine Next.js de `constellation-payload`
+(en-têtes de réponse `x-constellation: vitrine`, `x-middleware-rewrite: /apps/apps.json`, `x-powered-by: Next.js`). Dans la vitrine, `src/proxy.ts`
+n'envoie vers la sortie Astro (`app/statique-apps/[[...chemin]]/route.ts`) que les chemins `outils`, `en/tools`, `_astro`, `outils-assets`, `assets` et
+les trois fichiers `orchestrateur/orchestrateur.{zip,version,zip.sha256}`. Tout autre chemin devient `/apps/<chemin>`, une page Payload : `apps.json`
+n'en est pas une, d'où le 404. Le fichier existe pourtant : `public/apps.json` est copié dans `dist/apps.json` par `npm run build` (vérifié le 02/12).
+
+Preuves (lecture seule, 02/12/2026) :
+
+```
+curl -sI https://app.lucashirschauer.fr/apps.json         # HTTP/2 404, x-constellation: vitrine, x-middleware-rewrite: /apps/apps.json
+curl -s -o /dev/null -w '%{http_code}\n' https://app.lucashirschauer.fr/assets/app.js   # 200 (chemin autorisé)
+curl -s -o /dev/null -w '%{http_code}\n' https://app.lucashirschauer.fr/pince/captures/panneau-clair.jpg   # 404 (même cause)
+curl -sI https://app.lucashirschauer.fr/pince/            # HTTP/2 308, location: /pince (redirection de la vitrine, pas de ce dépôt)
+```
+
+Le 308 sur `/pince/` est la suppression de la barre finale par Next.js : sans rapport avec le 404. L'ancienne adresse `apps.srv875929.hstgr.cloud` ne répond plus
+(erreur TLS « unrecognized name » le 02/12) : la phrase « répond toujours » plus haut est périmée.
+
+**Correction (dans `constellation-payload`, à faire par son propriétaire, non appliquée ici).** Dans `apps/vitrine/src/proxy.ts`, ajouter `apps\.json` au motif de la
+branche `code === 'apps'` ; dans `apps/vitrine/src/app/statique-apps/[[...chemin]]/route.ts`, ajouter `apps\.json$` à `AUTORISE` (et un `.json` est déjà dans `TYPES`).
+Puis relancer `deploiement/apps-outils.sh` : la sortie `contenus/apps-outils/dist/` est reconstruite depuis `main` de ce dépôt et contient `apps.json`.
+Ajouter aussi un en-tête `access-control-allow-origin: *` si une page web doit lire le catalogue (Relève, app native, n'en a pas besoin).
+
+**Variante sans toucher à la vitrine (sur le VPS, en root).** Dans le bloc `server { server_name app.lucashirschauer.fr; ... }` de `/etc/nginx/sites-available/lucashirschauer`, avant `location /` :
+
+```
+location = /apps.json { alias /srv/lucashi-apps/dist/apps.json; default_type application/json; add_header Cache-Control "public, max-age=300"; }
+```
+
+puis `nginx -t && systemctl reload nginx`. À vérifier d'abord que ce fichier existe et reste à jour : `ls -l /srv/lucashi-apps/dist/apps.json` et
+`systemctl is-active lucashi-apps-maj.timer` (non vérifié depuis le Mac : le VPS n'a pas été interrogé).
+
+Contrôle après correction : `curl -s https://app.lucashirschauer.fr/apps.json | python3 -c "import json,sys; print(len(json.load(sys.stdin)['apps']))"` doit afficher 21.
+
 ## 4. Pare-feu (étape à part)
 
 ```
