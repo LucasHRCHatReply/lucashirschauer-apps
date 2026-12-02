@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Manips Chrome — skill Claude Code</title>
+<meta name="description" content="Manips Chrome : un plugin pour Claude Code. Montrez une manip répétitive une fois dans Chrome, Claude la refait avec un suivi. Version d'essai, sur invitation.">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark light">
+<meta property="og:title" content="Manips Chrome — montrez une fois, Claude refait">
+<meta property="og:description" content="Un plugin pour Claude Code qui apprend une manip répétitive dans Chrome en vous regardant la faire.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../assets/manips-chrome-icon.svg">
+<style>
+:root{
+  --bg:#070b14; --bg2:#0d1422; --card:#121a2b; --line:rgba(255,255,255,.1); --ink:#f3f6fb; --ink2:#a7b1c4; --ink3:#6d7890;
+  --c:#3b82f6; --c2:#7dd3fc; --ok:#34d399; --ko:#f87171; --stop:#fbbf24;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Segoe UI","Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace; --r:20px;
+}
+@media (prefers-color-scheme:light){:root{
+  --bg:#f8fafd; --bg2:#eef2f8; --card:#ffffff; --line:rgba(15,25,50,.12); --ink:#111827; --ink2:#4b5568; --ink3:#7c869a;
+  --c:#2563eb; --c2:#0369a1; --ok:#059669; --ko:#dc2626; --stop:#b45309;
+}}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scroll-padding-top:64px}
+body{font-family:var(--font);background:var(--bg);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+code{font-family:var(--mono);font-size:.92em}
+:focus-visible{outline:3px solid var(--c);outline-offset:3px;border-radius:8px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+.nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:54px}
+.nav a{font-size:14px;color:var(--ink2);text-decoration:none;white-space:nowrap}
+.nav .nom{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:650}
+.nav img{width:26px;height:26px;border-radius:7px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 15px var(--font);text-decoration:none;cursor:pointer}
+.btn.p{background:var(--c);border-color:var(--c);color:#fff}
+.nav .btn{min-height:36px;padding:0 14px;font-size:14px;color:#fff}
+section{padding:clamp(40px,5vw,72px) 0}
+.alt{background:var(--bg2)}
+.eyebrow{font-size:13px;font-weight:650;letter-spacing:.12em;text-transform:uppercase;color:var(--c2)}
+h1{font-size:clamp(38px,6.4vw,72px);line-height:1.04;letter-spacing:-.03em;font-weight:750;margin:14px 0 16px}
+h2{font-size:clamp(26px,3.6vw,40px);line-height:1.12;letter-spacing:-.02em;font-weight:720;margin:10px 0 22px}
+h3{font-size:18px;font-weight:680;margin-bottom:6px}
+.sous{font-size:clamp(17px,2vw,21px);color:var(--ink2);max-width:36em}
+.hero{display:grid;grid-template-columns:1.05fr 1fr;gap:clamp(24px,4vw,56px);align-items:center}
+.hero .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.etat{display:inline-flex;gap:8px;align-items:center;font-size:13px;color:var(--ink2);border:1px solid var(--line);border-radius:999px;padding:5px 12px;margin-top:22px}
+.etat i{width:8px;height:8px;border-radius:50%;background:var(--stop)}
+
+/* la maquette : une fenêtre de navigateur où une liste se traite ligne par ligne */
+.fen{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;box-shadow:0 30px 80px -30px rgba(0,0,0,.6)}
+.fen .barre{display:flex;align-items:center;gap:7px;padding:11px 14px;border-bottom:1px solid var(--line)}
+.fen .barre b{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.fen .barre span{margin-left:10px;font-size:12px;color:var(--ink3);background:var(--bg2);border-radius:8px;padding:4px 12px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fen .corps{position:relative;padding:16px 16px 62px}
+.lig{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);margin-bottom:8px;font-size:14px}
+.lig .n{flex:1;height:9px;border-radius:5px;background:var(--line)}
+.lig .s{font-size:12px;font-weight:650;color:var(--ink3);min-width:64px;text-align:right}
+.lig .s::after{content:"à faire"}
+.lig{animation:fait 9s infinite both;animation-delay:calc(var(--i)*1.2s)}
+.lig .s{animation:faitTexte 9s infinite both;animation-delay:calc(var(--i)*1.2s)}
+@keyframes fait{0%,12%{border-color:var(--line)}18%,88%{border-color:color-mix(in srgb,var(--ok) 55%,transparent)}100%{border-color:var(--line)}}
+@keyframes faitTexte{0%,12%{color:var(--ink3)}18%,88%{color:var(--ok)}100%{color:var(--ink3)}}
+.pastille{position:absolute;right:14px;bottom:14px;display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:7px 8px 7px 14px;font-size:12.5px;color:var(--ink2)}
+.pastille i{width:8px;height:8px;border-radius:50%;background:var(--ko);animation:bat 1.4s infinite}
+.pastille em{font-style:normal;background:var(--c);color:#fff;border-radius:999px;padding:4px 10px;font-weight:650}
+@keyframes bat{50%{opacity:.25}}
+.legende{font-size:12.5px;color:var(--ink3);margin-top:10px;text-align:center}
+@media (prefers-reduced-motion:reduce){.lig,.lig .s,.pastille i{animation:none}}
+
+.etapes{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;counter-reset:e}
+.etape{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.etape::before{counter-increment:e;content:counter(e);display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:color-mix(in srgb,var(--c) 22%,transparent);color:var(--c2);font-weight:700;margin-bottom:14px}
+.etape p,.carte p{font-size:15px;color:var(--ink2)}
+.deux{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.carte{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px}
+.carte .pic{font-size:13px;font-weight:650;color:var(--stop);letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px}
+.mesure{display:grid;grid-template-columns:1fr auto 1fr;gap:18px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:26px}
+.mesure .v{font-size:clamp(34px,5vw,56px);font-weight:750;letter-spacing:-.03em;line-height:1}
+.mesure .v small{font-size:.42em;font-weight:600;color:var(--ink2);letter-spacing:0}
+.mesure .apres .v{color:var(--ok)}
+.mesure .fl{font-size:28px;color:var(--ink3)}
+.mesure p{font-size:14px;color:var(--ink2);margin-top:8px}
+.note{font-size:13.5px;color:var(--ink3);margin-top:14px}
+ul.liste{list-style:none;display:grid;gap:10px}
+ul.liste li{position:relative;padding-left:26px;color:var(--ink2);font-size:16px}
+ul.liste li::before{content:"";position:absolute;left:4px;top:9px;width:8px;height:8px;border-radius:50%;background:var(--c)}
+ul.liste b{color:var(--ink);font-weight:650}
+
+/* installer */
+.inst{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:clamp(20px,3vw,32px)}
+.cmd{display:flex;gap:10px;align-items:stretch;margin:10px 0 18px}
+.cmd code{flex:1;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.5;overflow-wrap:anywhere;color:var(--ink)}
+.cmd .btn{flex:none;border-radius:12px;min-width:92px}
+.inst h3{margin-top:6px}
+.inst .petit{font-size:14px;color:var(--ink2)}
+.inst ol{margin:14px 0 0 20px;color:var(--ink2);font-size:15px;display:grid;gap:6px}
+.alerte{border-left:3px solid var(--stop);padding:4px 0 4px 14px;font-size:14.5px;color:var(--ink2);margin-top:18px}
+[hidden]{display:none!important}
+footer{padding:28px 0 40px;font-size:13.5px;color:var(--ink3);border-top:1px solid var(--line)}
+@media (max-width:860px){
+  .hero{grid-template-columns:1fr}
+  .etapes{grid-template-columns:repeat(2,1fr)}
+  .deux{grid-template-columns:1fr}
+  .mesure{grid-template-columns:1fr;text-align:left}.mesure .fl{transform:rotate(90deg);width:28px}
+  .cmd{flex-direction:column}.cmd .btn{min-height:44px}
+}
+@media (max-width:520px){.etapes{grid-template-columns:1fr}.nav a.retour{display:none}}
+</style>
+</head>
+<body>
+
+<nav class="nav"><div class="wrap">
+  <a class="nom" href="#haut"><img src="../assets/manips-chrome-icon.svg" alt="">Manips Chrome</a>
+  <a class="retour" href="../">‹ Toutes les apps</a>
+  <a class="btn p" href="#installer">Installer</a>
+</div></nav>
+
+<header id="haut"><section><div class="wrap hero">
+  <div>
+    <p class="eyebrow">Skill pour Claude Code</p>
+    <h1>Montrez une fois.<br>Claude refait.</h1>
+    <p class="sous">Une manip répétitive dans un outil web : vous la faites une fois dans Chrome, Claude regarde, écrit sa fiche, puis la refait à votre place avec un suivi ligne par ligne.</p>
+    <div class="actions">
+      <a class="btn p" href="#installer">Installer</a>
+      <a class="btn" href="#comment">Comment ça marche</a>
+    </div>
+    <p class="etat" title="Première version partagée : elle sert à apprendre ce qui coince, pas encore à tout confier."><i></i>Version 0.4.2 · à l'essai · sur invitation</p>
+  </div>
+  <div>
+    <div class="fen" role="img" aria-label="Illustration : une liste d'éléments dans un outil web, traités un par un, avec la pastille qui compte les actions montrées.">
+      <div class="barre"><b></b><b></b><b></b><span>votre outil web</span></div>
+      <div class="corps">
+        <div class="lig" style="--i:0"><span class="n"></span><span class="s"></span></div>
+        <div class="lig" style="--i:1"><span class="n" style="max-width:70%"></span><span class="s"></span></div>
+        <div class="lig" style="--i:2"><span class="n" style="max-width:86%"></span><span class="s"></span></div>
+        <div class="lig" style="--i:3"><span class="n" style="max-width:60%"></span><span class="s"></span></div>
+        <div class="lig" style="--i:4"><span class="n" style="max-width:78%"></span><span class="s"></span></div>
+        <div class="pastille"><i></i>7 actions montrées <em>Terminer la démonstration</em></div>
+      </div>
+    </div>
+    <p class="legende">Illustration : la pastille posée dans la page pendant que vous montrez.</p>
+  </div>
+</div></section></header>
+
+<section class="alt" id="comment"><div class="wrap">
+  <p class="eyebrow">Comment ça marche</p>
+  <h2>Quatre temps, dans l'ordre.</h2>
+  <div class="etapes">
+    <div class="etape"><h3>Racontez ou montrez</h3><p>Claude pose quelques questions, une à la fois : ce qui se répète, ce qui est risqué, comment on sait que c'est réussi.</p></div>
+    <div class="etape"><h3>Faites la manip une fois</h3><p>Normalement, dans Chrome. Une pastille compte vos actions. Rien n'est simulé : ce que vous montrez est réellement fait.</p></div>
+    <div class="etape"><h3>Claude écrit la fiche</h3><p>Il redit ce qu'il a compris, écrit la fiche de la manip, puis la refait lui-même sur un seul élément, sous vos yeux.</p></div>
+    <div class="etape"><h3>Il fait la série</h3><p>Par petits lots, avec une ligne de suivi par élément : fait, en erreur, sauté. Un point entre deux lots.</p></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <p class="eyebrow">Mesuré</p>
+  <h2>Une manip apprise se refait plus vite.</h2>
+  <div class="mesure">
+    <div><div class="v">50 s <small>· 5 appels</small></div><p>Écrire un mail dans Outlook sur le web, en cherchant chaque élément.</p></div>
+    <div class="fl" aria-hidden="true">→</div>
+    <div class="apres"><div class="v">8 s <small>· 1 appel</small></div><p>La même manip avec sa « recette rapide », écrite après l'essai.</p></div>
+  </div>
+  <p class="note">Mesure du 02/12/2026, sur Mac, un mail d'essai, à l'horloge de la page. Pas encore mesuré : une série longue, un poste Windows.</p>
+</div></section>
+
+<section class="alt"><div class="wrap">
+  <p class="eyebrow">Garde-fous</p>
+  <h2>Ce que Claude ne fait jamais.</h2>
+  <div class="deux">
+    <div class="carte"><p class="pic">Arrêt</p><h3>Supprimer, envoyer, publier, activer</h3><p>Un garde-fou arrête l'action. Claude dit ce qu'il allait faire et ne continue que si vous écrivez un message qui commence par « j'autorise ».</p></div>
+    <div class="carte"><p class="pic">Arrêt</p><h3>Une page qui ne ressemble pas à la fiche</h3><p>Il s'arrête et demande. Aucune improvisation sur un outil de production.</p></div>
+    <div class="carte"><p class="pic">Jamais</p><h3>Un mot de passe</h3><p>Il n'en saisit pas et n'en note pas. D'un long texte, il ne garde que la longueur ; d'une adresse de courriel, rien.</p></div>
+    <div class="carte"><p class="pic">Toujours</p><h3>Un journal sur votre poste</h3><p>Chaque action faite dans Chrome est notée dans un fichier de votre dossier personnel. Les fiches apprises y restent aussi.</p></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <p class="eyebrow">Ce qu'il faut</p>
+  <h2>Trois choses, quatre sous Windows.</h2>
+  <ul class="liste">
+    <li><b>Claude Code</b>, dans un terminal ou dans l'appli Claude (onglet Code), avec un abonnement Claude.</li>
+    <li>L'extension <b>Claude in Chrome</b>, connectée au même compte.</li>
+    <li><b>Un lien d'invitation</b> : il porte la clé d'accès.</li>
+    <li>Sous Windows : <b>Git for Windows</b>, installé avant le plugin. Sans lui, le garde-fou ne tourne pas.</li>
+  </ul>
+</div></section>
+
+<section class="alt" id="installer"><div class="wrap">
+  <p class="eyebrow">Installer</p>
+  <h2>Un seul copier-coller.</h2>
+  <div class="inst">
+
+    <div id="sans-cle">
+      <h3>Accès sur invitation</h3>
+      <p class="petit">Cette skill est à l'essai. La commande d'installation s'affiche ici quand vous ouvrez le lien d'invitation que Lucas vous a envoyé : il contient votre clé d'accès.</p>
+    </div>
+
+    <div id="cle-refusee" hidden>
+      <h3>Ce lien d'invitation n'est pas reconnu</h3>
+      <p class="petit">Il est incomplet ou a été modifié. Redemandez-le à Lucas, et collez-le en entier dans la barre d'adresse.</p>
+    </div>
+
+    <div id="avec-cle" hidden>
+      <h3>Dans un terminal</h3>
+      <p class="petit">Sous Windows : PowerShell. Sur Mac : Terminal. Une seule ligne, qui ajoute le catalogue puis installe le plugin.</p>
+      <div class="cmd"><code id="c-terminal"></code><button type="button" class="btn p" data-copie="terminal">Copier</button></div>
+
+      <h3>Ou dans Claude Code, deux lignes</h3>
+      <p class="petit">À coller l'une après l'autre dans la zone de message.</p>
+      <div class="cmd"><code id="c-ajout"></code><button type="button" class="btn" data-copie="ajout">Copier</button></div>
+      <div class="cmd"><code id="c-install"></code><button type="button" class="btn" data-copie="install">Copier</button></div>
+
+      <ol>
+        <li>Fermez et rouvrez Claude Code.</li>
+        <li>Écrivez <code>/chrome</code> pour vérifier que Chrome est branché.</li>
+        <li>Écrivez : « je veux t'apprendre une manip dans Chrome ».</li>
+      </ol>
+      <p class="alerte">La clé est masquée à l'écran et copiée en entier. Gardez ce lien pour vous : il donne accès au plugin. Si Claude dit que « le garde-fou n'est pas actif », arrêtez-vous et prévenez Lucas.</p>
+    </div>
+
+  </div>
+</div></section>
+
+<footer><div class="wrap">Manips Chrome · <a href="../">Toutes les apps</a> · Version d'essai, sur invitation.</div></footer>
+
+<script>
+// Le lien d'invitation porte, après le #, la source du plugin et la clé d'accès. Rien de cela n'est
+// écrit dans cette page ni envoyé au serveur (un fragment d'adresse ne quitte pas le navigateur).
+// La page n'accepte qu'une seule source, reconnue à son empreinte : elle n'affiche jamais une
+// commande pour un autre dépôt.
+(function(){
+  var SOURCE = 'c294b13cdec6c34c5f32bdeb8220ddcc4ef5b4d238c3375a248ea82ff28ea959';
+  var brut = location.hash.slice(1);
+  if (!brut) return;
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  var montrer = function (id) {
+    ['sans-cle', 'cle-refusee', 'avec-cle'].forEach(function (n) { document.getElementById(n).hidden = n !== id; });
+  };
+  var p; try { p = decodeURIComponent(brut).split('/'); } catch (e) { return montrer('cle-refusee'); }
+  var nom = /^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/;
+  if (p.length !== 5 || !p.slice(0, 4).every(function (s) { return nom.test(s); }) || !/^[A-Za-z0-9_]{20,255}$/.test(p[4])
+      || !(window.crypto && crypto.subtle)) return montrer('cle-refusee');
+  var cle = p[4];
+  crypto.subtle.digest('SHA-256', new TextEncoder().encode(p.slice(0, 4).join('/'))).then(function (d) {
+    var hex = Array.prototype.map.call(new Uint8Array(d), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+    if (hex !== SOURCE) return montrer('cle-refusee');
+    var adresse = function (c) { return 'https://x-access-token:' + c + '@github.com/' + p[0] + '/' + p[1] + '.git'; };
+    var plugin = p[2] + '@' + p[3];
+    var lignes = function (c) { return {
+      terminal: 'claude plugin marketplace add "' + adresse(c) + '"; claude plugin install ' + plugin,
+      ajout: '/plugin marketplace add ' + adresse(c),
+      install: '/plugin install ' + plugin
+    }; };
+    var vraies = lignes(cle), montrees = lignes(cle.slice(0, 4) + '…' + cle.slice(-4));
+    document.getElementById('c-terminal').textContent = montrees.terminal;
+    document.getElementById('c-ajout').textContent = montrees.ajout;
+    document.getElementById('c-install').textContent = montrees.install;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-copie]'), function (b) {
+      b.addEventListener('click', function () {
+        var t = vraies[b.getAttribute('data-copie')];
+        var fini = function (ok) { b.textContent = ok ? 'Copié' : 'Échec'; setTimeout(function () { b.textContent = 'Copier'; }, 1800); };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { fini(true); }, function () { fini(false); });
+        else { var z = document.createElement('textarea'); z.value = t; document.body.appendChild(z); z.select(); var ok = false; try { ok = document.execCommand('copy'); } catch (e) {} z.remove(); fini(ok); }
+      });
+    });
+    montrer('avec-cle');
+    document.getElementById('installer').scrollIntoView();
+  }, function () { montrer('cle-refusee'); });
+})();
+</script>
+</body>
+</html>

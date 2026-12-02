@@ -553,6 +553,19 @@
       "source_page": null
     },
     {
+      "id": "manips-chrome",
+      "nom": "Manips Chrome",
+      "type": "skill",
+      "famille": "skills",
+      "phrase": "Montrez une manip une fois dans Chrome : Claude la refait, avec un suivi.",
+      "couleur": "#3B82F6",
+      "icone": "assets/manips-chrome-icon.svg",
+      "page": "manips-chrome/",
+      "version": "0.4.2",
+      "description": "Un plugin pour Claude Code qui apprend une manip répétitive dans un outil web en vous regardant la faire une fois, écrit sa fiche, puis la refait avec une ligne de suivi par élément. Il s'arrête avant de supprimer, envoyer, publier ou activer. Version d'essai, sur invitation.",
+      "source_page": null
+    },
+    {
       "id": "mymeetcomp",
       "nom": "MyMeetComp",
       "phrase": "En réunion, parlez avec votre voix ou faites-la traduire en direct.",
